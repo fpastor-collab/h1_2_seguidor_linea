@@ -1,0 +1,19 @@
+{
+  "altura_m": 1.701,
+  "inclinacion_deg": 52.16,
+  "roll_cam_deg": -0.17,
+  "roll_imu_ref_deg": 0.1,
+  "pitch_imu_ref_deg": -0.14,
+  "x_respecto_pies_m": 0.083,
+  "y_respecto_pies_m": 0.015,
+  "fov_vertical_color_deg": 43.4,
+  "fov_vertical_ir_deg (fy=378.8)": 64.7,
+  "zona_ciega_hasta_m (desde los pies)": 0.58,
+  "suelo_visible_hasta_m": 2.97,
+  "alcance_util_cinta_4px_m": 7.5,
+  "andando_inclinacion_media_deg": 51.87,
+  "andando_inclinacion_pico_pico_deg": 2.41,
+  "andando_altura_pico_pico_m": 0.018,
+  "andando_frecuencia_oscilacion_hz": 0.2,
+  "mascaras_sugeridas": []
+}

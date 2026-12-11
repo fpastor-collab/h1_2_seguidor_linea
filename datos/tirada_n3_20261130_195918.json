@@ -1,0 +1,20 @@
+{
+  "nivel": 3,
+  "escala": 0.5,
+  "simulacro": false,
+  "desalineacion_deg": 10.0,
+  "deriva_sim_deg_s": 1.5,
+  "semilla": 7,
+  "estado_final": "FIN",
+  "tiempo_recorrido_s": 45.23,
+  "error_lateral_percepcion_medio_m": 0.65,
+  "error_lateral_percepcion_max_m": 1.756,
+  "porcentaje_confianza_sobre_umbral": 59.7,
+  "roll_max_deg": 1.5,
+  "pitch_max_deg": 1.4,
+  "intervenciones_mando": 0,
+  "percepcion_ms_medio": 3.6,
+  "sim_error_lateral_pies_max_m": 0.302,
+  "sim_distancia_parada_m": -0.204,
+  "sim_exito": false
+}

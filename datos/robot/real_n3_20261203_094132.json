@@ -1,0 +1,17 @@
+{
+  "nivel": 3,
+  "escala": 0.5,
+  "simulacro": false,
+  "desalineacion_deg": NaN,
+  "deriva_sim_deg_s": NaN,
+  "semilla": null,
+  "estado_final": "EMERGENCIA",
+  "tiempo_recorrido_s": 76.75,
+  "error_lateral_percepcion_medio_m": 1.058,
+  "error_lateral_percepcion_max_m": 684.277,
+  "porcentaje_confianza_sobre_umbral": 78.2,
+  "roll_max_deg": 3.0,
+  "pitch_max_deg": 3.4,
+  "intervenciones_mando": 0,
+  "percepcion_ms_medio": 8.8
+}

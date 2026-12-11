@@ -1,0 +1,38 @@
+# Sobrescribe seguidor/config.yaml en el ROBOT REAL (correr.py --robot). Valores medidos por el equipo en el
+# H1-2 de UTEC (smorales2405/h1_2_utec, retos_capacitacion/seguidor_linea/docs/RESULTADOS.md, 2026-10-05).
+# VOLVER A MEDIR antes de fiarse (hito 1): altura con cinta, inclinación con el plano/marcas, factor de velocidad.
+camara:
+  # Cámara IR IZQUIERDA (camara_servidor.py --flujo ir, por defecto). Intrínsecos aproximados desde su campo de
+  # visión (80.4° x 64.7°): COPIAR los que imprime ./robot/camara.sh al arrancar ("[CAMARA] en marcha: ir fx ...").
+  # La geometría de abajo la midió el equipo justamente con la IR izquierda (config/geometria.yaml).
+  # Con --flujo color serían: fx 604.1, fy 603.6, cx 321.3, cy 236.4.
+  flujo: ir
+  fx: 379.0
+  fy: 379.0
+  cx: 319.5
+  cy: 239.5
+  altura_m: 1.66            # cinta métrica, del suelo al cristal
+  inclinacion_deg: 54.10    # con el torso a +1.81° de pitch (52.29° respecto del torso)
+  pitch_imu_ref_deg: 1.81
+  roll_imu_ref_deg: 1.51
+  yaw_deg: 3.08
+  x_respecto_pies_m: 0.08   # MEDIR con cinta (cámara ~2 cm detrás de la puntera)
+  y_respecto_pies_m: 0.015
+estimacion:
+  # marcha de fábrica: avanza ~1.14 x lo pedido (1.05-1.21) y en diagonal 7.5° a la izquierda
+  calib_vx_pedida: [0.0, 0.10, 0.20, 0.30, 0.40]
+  calib_vx_real:   [0.0, 0.114, 0.228, 0.342, 0.456]
+  avance_diagonal_deg: 7.5
+  factor_vx: 1.14
+control:
+  factor_vx: 1.14
+  giro_sitio_rumbo: true    # giro inicial: alinearse con el rumbo de la línea, no apuntar a ella (tirada 2026-12-02)
+  retardo_giro_s: 0.5       # medido: el robot sigue girando ~0.5 s tras dejar de pedirlo (se pasó 17°)
+supervisor:
+  max_edad_fotograma_s: 0.3
+  # nivel 4, 1.ª tirada real (5 dic): se pasó de la esquina y el paso lateral del giro (vy -0.06 durante 4.5 s)
+  # lo llevó ~27 cm más: el 2.º tramo quedó ~43 cm a un lado. En el real, sin paso lateral y empezando antes.
+  k_vy_giro: 0.0
+  vyaw_giro: 0.20            # 4.ª tirada: más lento aún (el usuario lo pidió; se desviaba al girar)
+  giro_anticipo_s: 0.4       # el robot sigue girando ~0.5 s tras dejar de pedirlo: cortar antes
+  girar_esquina_a_m: 0.45    # tras el giro el 2.º tramo quedaba a un lado: 40 cm con 0.10, 30 cm con 0.25

@@ -1,0 +1,80 @@
+# Parámetros del MUNDO SIMULADO (la "verdad"). El seguidor NO debe leer este fichero:
+# lo que necesite (altura, inclinación de la cámara...) lo mide con herramientas/medir_camara.py
+# y lo apunta en seguidor/config.yaml, como pide el reto.
+
+camara:
+  ancho: 640
+  alto: 480
+  fps: 30
+  flujo: ir                 # ir | color. El equipo (smorales) sigue la línea con la IR IZQUIERDA sin emisor:
+                            # 80.4° x 64.7° de campo, suelo visible desde ~0.10 m (color: 55.8° x 43.4°, desde ~0.7 m)
+  fy: 379.0                 # IR: 640x480 con 64.7° de campo vertical (color: 603.6, intrínsecos medidos)
+  # Montaje del URDF de Unitree (h1_2_manos.urdf, camera_joint) e inclinación MEDIDA en el robot real
+  # por el equipo (smorales2405/h1_2_utec, RESULTADOS.md): 52.3° respecto del torso (54.1° con el
+  # torso a +1.8°), 1.66 m, yaw +3.08° respecto de los pies.
+  pos_torso: [0.11109, 0.0175, 0.68789]
+  inclinacion_deg: 52.3
+  yaw_deg: 3.08
+  bajar_antebrazos_deg: 70   # los brazos cuelgan al andar (el modelo de 12 gdl los tiene rígidos)
+  ruido_color: 3.0          # desviación (niveles de gris)
+  ruido_profundidad_rel: 0.002   # error relativo ~ z^2, como un estéreo
+
+marcha:
+  retardo_move_s: 0.12      # RPC + respuesta de la marcha (además de la dinámica propia)
+  # Perfil medido en el robot real (RESULTADOS.md): deriva ~1.2-1.7°/s a la IZQUIERDA, avanza
+  # ~14 % más de lo pedido (la política de la sim ya da +6 %: ganancia 1.075) y en diagonal ~7.5°
+  # a la izquierda del eje de la cámara.
+  deriva_rumbo_deg_s: 1.5
+  deriva_signo: izquierda   # izquierda | derecha | sortear
+  avance_diagonal_deg: 7.5
+  ganancia_vx: 1.075
+
+# Laboratorio (fotos e IR del robot real): suelo epoxi gris claro y BRILLANTE (reflejos de los focos),
+# cinta gris oscura mate, focos en el techo que dan varias sombras suaves y luz desigual.
+materiales:
+  suelo_rgba: [0.80, 0.82, 0.82]
+  suelo_especular: 0.05     # 0.5 = brillo del epoxi con los focos (perfil laboratorio)
+  suelo_brillo: 0.6
+  cinta_rgba: [0.16, 0.16, 0.17]
+
+iluminacion:
+  tipo: simple              # laboratorio | simple  (laboratorio en pausa hasta tener datos reales de la cámara)
+  ambiente: 0.28
+  separacion_m: [2.0, 2.0]  # rejilla de focos
+  altura_m: 3.5
+  intensidad: 0.20
+  especular: 0.6
+  apertura_deg: 70
+  exponente: 2
+  atenuacion: 0.03
+  max_con_sombra: 4         # focos que proyectan sombra (coste de render)
+  radio_foco_m: 0.35        # tamaño del foco: sombras con penumbra (suaves)
+
+pista:
+  largo_m: 3.0              # largo de la recta del nivel 1 (pista del lab desde 2026-12-02; enunciado: 4 m)
+  desalineacion_deg: 10.0   # nivel 1; el signo se sortea si se pide --sortear-signo
+  cuadro_salida: true
+
+nivel2:                     # enunciado: R 2 m y rectas de 2 m; pista real del lab (2026-12-02): R 1 m y rectas de 1.5 m
+  recta1_m: 1.5
+  radio_m: 1.0
+  angulo_deg: 90
+  recta2_m: 1.5
+  sentido: derecha
+
+nivel3:                     # S: recta, curva, contracurva, recta. Pista real del lab (2026-12-02): R 1.2 m y rectas de 1 m
+  recta1_m: 1.0
+  radio_m: 1.2
+  angulo_deg: 180           # semicírculos: una S de verdad
+  recta2_m: 1.0
+  primera: derecha
+  hueco_m: 0.40             # interrupción en la unión de las curvas (sí existe en la pista real)
+  sombra_m: 0.0             # sin zona en sombra (no existe en la pista real); >0 la activa
+
+nivel4:                     # esquina de 90° en ángulo recto + 2 m de recta y barra (enunciado, nivel de mérito)
+  recta1_m: 2.2             # recta de llegada: real ~2.2 m (esquina vista a 2.2 m desde la salida, 5 dic)
+  recta2_m: 2.0
+  sentido: derecha
+
+render:
+  sombras: true

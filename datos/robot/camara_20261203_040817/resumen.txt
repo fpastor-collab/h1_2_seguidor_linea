@@ -1,0 +1,5 @@
+fotogramas: 2700 en 90.0 s -> 30.0 fps (esperado ~30)
+imagen: (480, 640, 3)
+retraso medio cámara->programa: 1 ms
+confianza media: 0.39; sobre el umbral (0.35): 43 %
+carpeta: /home/unitree/h1_2_seguidor/datos/camara_20261203_040817

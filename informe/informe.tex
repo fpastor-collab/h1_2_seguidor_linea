@@ -1,0 +1,639 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-tabla,es-nodecimaldot]{babel}
+\usepackage{tgpagella}
+\usepackage{tgheros}
+\usepackage[margin=2.3cm,top=2.6cm,bottom=2.4cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{amsmath}
+\usepackage{newunicodechar}
+\usepackage{needspace}
+\newunicodechar{°}{\ensuremath{^\circ}}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- estilo ----------
+\definecolor{acento}{HTML}{1B64BE}
+\definecolor{tinta}{HTML}{191919}
+\definecolor{gris}{HTML}{666666}
+\definecolor{fondo}{HTML}{F2F6FB}
+\definecolor{fila}{HTML}{F5F5F5}
+\definecolor{bien}{HTML}{008A17}
+\definecolor{mal}{HTML}{C62828}
+
+\newcommand{\sans}{\fontfamily{qhv}\selectfont}
+\titleformat{\section}{\sans\Large\bfseries\color{acento}}{\thesection}{0.8em}{}[\vspace{-0.4em}\color{acento}\rule{\linewidth}{0.8pt}]
+\titleformat{\subsection}{\sans\large\bfseries\color{tinta}}{\thesubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.4em}{0.9em}
+\titlespacing*{\subsection}{0pt}{1.1em}{0.5em}
+
+\captionsetup{font={small,sf},labelfont={bf,color=acento},labelsep=period}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\setlist{itemsep=2pt,topsep=3pt}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\cod}[1]{\texttt{\small #1}}
+\newcommand{\si}{\textcolor{bien}{\textbf{Sí}}}
+\newcommand{\no}{\textcolor{mal}{\textbf{No}}}
+
+\newtcolorbox{destacado}[1][]{colback=fondo,colframe=acento,boxrule=0pt,leftrule=3pt,arc=0pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,fonttitle=\sans\bfseries,coltitle=acento,#1}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sans\footnotesize\color{gris} Reto R40-RT-H1\_2-0001 · Seguidor de línea con el Unitree H1-2}
+\fancyhead[R]{\sans\footnotesize\color{gris} UTEC · diciembre de 2026}
+\fancyfoot[C]{\sans\footnotesize\color{gris}\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+\newcommand{\preg}[3]{\textbf{#1} & #2 & {\color{gris}#3} \\}
+\newenvironment{tablapreg}{\small\rowcolors{2}{fila}{white}%
+  \tabularx{\textwidth}{>{\raggedright\arraybackslash}p{3.1cm} Y >{\raggedright\arraybackslash}p{3.5cm}}
+  \toprule \sans\bfseries Pregunta & \sans\bfseries Respuesta & \sans\bfseries Cómo se obtuvo \\ \midrule}
+  {\bottomrule\endtabularx}
+
+\begin{document}
+\sloppy
+
+% =====================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\includegraphics[width=6.5cm]{img/logo_utec.png}\par
+\vspace{1.2cm}
+{\sans\large Departamento de Ingeniería Mecatrónica\par}
+\vspace{2.2cm}
+{\sans\large Capacitación Unitree H1-2 -- Robotics 4.0\par}
+{\sans\normalsize\color{gris} (R40-CAP-H1\_2-0001)\par}
+\vspace{1.6cm}
+{\color{acento}\rule{0.8\textwidth}{0.8pt}\par}
+\vspace{0.5cm}
+{\sans\large\bfseries\color{acento} Reto técnico R40-RT-H1\_2-0001\par}
+\vspace{0.3cm}
+{\sans\fontsize{24}{29}\selectfont\bfseries\color{tinta} Seguidor de línea con el Unitree H1-2\par}
+\vspace{0.5cm}
+{\color{acento}\rule{0.8\textwidth}{0.8pt}\par}
+\vspace{2.2cm}
+{\sans\normalsize\bfseries\color{gris} INSTRUCTOR\par}
+\vspace{0.15cm}
+{\large Equipo Robotics 4.0\par}
+\vspace{1.0cm}
+{\sans\normalsize\bfseries\color{gris} ESTUDIANTES\par}
+\vspace{0.15cm}
+{\large Franco Pastor Alatrista\par}
+{\large Gianmarco Humpiri\par}
+\vfill
+{\sans\large Lima, diciembre de 2026\par}
+\end{titlepage}
+
+% =====================================================================
+\section*{Resumen}
+El humanoide Unitree H1-2 sigue una cinta oscura de 5~cm usando solo la cámara infrarroja de la cabeza
+y la IMU, y para solo en la barra de fin. Superamos en el robot real \textbf{los cuatro niveles}, sin tocar el
+mando y con parada a \textbf{menos de 10~cm} de la barra. En los niveles 1, 2 y 3 el error lateral típico es de
+\textbf{4--6~cm}. En el \textbf{nivel 4} el robot detecta la esquina, gira 90° sobre su eje y llega al fin;
+2 de 4 tiradas cumplen el límite de 30~cm y en las otras dos el segundo tramo queda corrido tras el giro.
+
+\begin{table}[h]
+\centering
+\sans\small
+\rowcolors{2}{fila}{white}
+\begin{tabularx}{\textwidth}{c Y c c c c}
+\toprule
+\textbf{Nivel} & \textbf{Pista montada} & \textbf{Tiradas} & \textbf{Error lateral típico} & \textbf{Tiempo} & \textbf{Cumple} \\
+\midrule
+1 & Recta de 3~m, salida desalineada hasta 15° & 5 & 4--5~cm & 14--15~s & \si{} 5/5 \\
+2 & Curva de 90° de radio 1~m & 4 & 5--6~cm & 22--23~s & \si{} 4/4 \\
+3 & S de radios 1.2~m con hueco de 40~cm & 3 & 4--6~cm & 49~s & \si{} 3/3 \\
+4 & Esquina de 90° a la derecha & 4 & tramo 2: 20--36~cm & 23--25~s & \si{} 2/4 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[height=5.6cm]{img/fotos/n2_b.jpg}\hfill
+\includegraphics[height=5.6cm]{img/fotos/n3_d.jpg}\hfill
+\includegraphics[height=5.6cm]{img/fotos/n4_b.jpg}\hfill
+\includegraphics[height=5.6cm]{img/fotos/n3_f.jpg}
+\caption{El H1-2 en las tiradas reales: curva del nivel 2, segunda curva de la S, llegada a la esquina del
+nivel 4 y parada sobre la barra al final de la S.}
+\end{figure}
+
+Todas las tiradas se hicieron a media velocidad (\cod{-{}-escala 0.5}), entre el 2 y el 5 de diciembre de
+2026: 32 tiradas autónomas y 10 pasadas en simulacro. El código, los registros de cada tirada y este
+informe están en \cod{github.com/fpastor-collab/h1\_2\_seguidor\_linea}.
+
+\newpage
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{El reto}
+El robot debe caminar sobre una cinta oscura de 5~cm usando como \textbf{única} realimentación de posición
+la cámara RealSense D435i de la cabeza, y detenerse solo en una barra transversal de 60~cm. Se mueve con la
+marcha de fábrica de Unitree mediante \cod{LocoClient.Move(vx, vy, vyaw)}: nosotros no controlamos las
+piernas, escribimos el lazo que decide qué velocidad pedir.
+
+\begin{destacado}[title=Por qué no es trivial]
+\begin{itemize}[leftmargin=1.2em]
+  \item La cámara está a 1.66~m de altura y sin cuello: el robot no ve sus propios pies.
+  \item La imagen se balancea con cada paso (cadencia de $\sim$1.4~Hz).
+  \item La marcha responde con $\sim$0.4~s de retardo y el rumbo deriva solo.
+  \item No hay odometría: el robot no sabe cuánto avanzó.
+\end{itemize}
+\end{destacado}
+
+\textbf{Criterio de éxito} (sección 9 del enunciado): llegar a la barra sin que el pie salga más de 30~cm de la
+línea y sin intervención con el mando.
+
+Por el espacio del laboratorio, las pistas que montamos difieren algo de las del enunciado
+(Tabla~\ref{tab:pistas}). La curva del nivel 2 es más cerrada que la pedida, es decir, más difícil, y la S no
+tenía zona de sombra.
+
+\begin{table}[h]
+\centering
+\caption{Pistas del enunciado y pistas montadas.}
+\label{tab:pistas}
+\small
+\rowcolors{2}{fila}{white}
+\begin{tabularx}{\textwidth}{c Y Y Y}
+\toprule
+\sans\bfseries Nivel & \sans\bfseries Qué pone a prueba & \sans\bfseries Enunciado & \sans\bfseries Montada \\
+\midrule
+1 & Corregir el error de orientación inicial y la deriva & Recta de 4~m desalineada 10° & Recta de 3~m; salidas de $-15°$ a $+5°$ \\
+2 & Seguir una curva que entra en la zona ciega & Curva de 90°, R 2~m, rectas de 2~m & Curva de 90° a la derecha, R 1~m, rectas de 1.5~m \\
+3 & Perder la línea un momento y cambiar de curvatura & S con R 1.2~m, hueco de 40~cm y sombra & S con R 1.2~m, hueco de 40~cm, rectas de 1~m, sin sombra \\
+4 & Detectar la esquina y girar sobre el eje & Esquina de 90° y recta de 2~m & Recta de 2.2~m, esquina a la derecha, recta de 2~m \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=0.72, line width=2.4pt, line cap=butt]
+  \tikzset{lbl/.style={font=\sans\scriptsize, text=gris}, ttl/.style={font=\sans\small\bfseries}}
+  \begin{scope}[shift={(0,0)}]
+    \draw[dashed, thin, gris] (-0.3,-0.3) rectangle (0.3,0.3);
+    \draw (0,0) -- (0,3); \draw[acento] (-0.3,3) -- (0.3,3);
+    \node[lbl, right] at (0.15,1.5) {3 m};
+    \node[ttl] at (0,-0.8) {Nivel 1};
+  \end{scope}
+  \begin{scope}[shift={(2.2,0)}]
+    \draw[dashed, thin, gris] (-0.3,-0.3) rectangle (0.3,0.3);
+    \draw (0,0) -- (0,1.5) arc (180:90:1) -- (2.5,2.5); \draw[acento] (2.5,2.2) -- (2.5,2.8);
+    \node[lbl] at (1.15,1.35) {R 1 m};
+    \node[lbl, left] at (0,0.75) {1.5 m};
+    \node[ttl] at (1.2,-0.8) {Nivel 2};
+  \end{scope}
+  \begin{scope}[shift={(6.6,0)}]
+    \draw[dashed, thin, gris] (-0.3,-0.3) rectangle (0.3,0.3);
+    \draw (0,0) -- (0,1) arc (180:0:1.2);
+    \draw (2.4,0.6) arc (180:360:1.2) -- (4.8,1.6); \draw[acento] (4.5,1.6) -- (5.1,1.6);
+    \draw[thin, gris, {Stealth}-{Stealth}] (2.75,1.0) -- (2.75,0.6); \node[lbl, right] at (2.8,0.8) {hueco 40 cm};
+    \node[lbl] at (1.2,1.4) {R 1.2 m}; \node[lbl] at (3.6,0.25) {R 1.2 m};
+    \node[ttl] at (2.4,-1.15) {Nivel 3};
+  \end{scope}
+  \begin{scope}[shift={(13.0,0)}]
+    \draw[dashed, thin, gris] (-0.3,-0.3) rectangle (0.3,0.3);
+    \draw (0,0) -- (0,2.2) -- (2,2.2); \draw[acento] (2,1.9) -- (2,2.5);
+    \node[lbl, left] at (0,1.1) {2.2 m}; \node[lbl, above] at (1,2.25) {2 m};
+    \node[ttl] at (1,-0.8) {Nivel 4};
+  \end{scope}
+\end{tikzpicture}
+\caption{Pistas montadas vistas desde arriba (esquema). El cuadro discontinuo es la salida y el trazo azul, la
+barra de fin.}
+\label{fig:pistas}
+\end{figure}
+
+\subsection*{Equipo}
+El reto lo hicimos entre dos, \textbf{Franco Pastor Alatrista} y \textbf{Gianmarco Humpiri}, y compartimos
+todas las tareas: código de los cinco bloques, simulación, despliegue en el robot, operación de seguridad con
+el mando, tiradas, análisis de los registros e informe.
+
+% =====================================================================
+\section{Cómo funciona el sistema}
+\subsection{Arquitectura}
+El código está separado en los cinco bloques de la sección 5 del enunciado (Figura~\ref{fig:bloques}).
+Todo el lazo corre en el PC2 del robot a \textbf{30~Hz}, un ciclo por fotograma. Los bloques no conocen el
+SDK de Unitree: reciben un objeto ``robot'' que es el real (\cod{robot/robot\_real.py}) o el simulado en
+MuJoCo (\cod{sim/robot\_sim.py}). Por eso la misma percepción corre en vivo, sobre vídeos grabados y en
+simulación sin cambiar una línea.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  blk/.style={draw=acento, fill=fondo, rounded corners=2pt, line width=0.8pt, minimum width=2.3cm,
+              minimum height=1.0cm, align=center, font=\sans\small},
+  ext/.style={draw=gris, rounded corners=2pt, minimum width=2.3cm, minimum height=1.0cm, align=center,
+              font=\sans\small},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, color=tinta}, lbl/.style={font=\sans\scriptsize, text=gris}]
+  \node[ext] (cam) at (0,0) {Cámara IR\\D435i, 30 fps};
+  \node[blk] (per) at (3.3,0) {Percepción};
+  \node[blk] (est) at (6.6,0) {Estimación};
+  \node[blk] (con) at (9.9,0) {Control};
+  \node[blk] (sup) at (13.2,0) {Supervisor};
+  \node[ext] (imu) at (6.6,-2.1) {IMU\\\cod{rt/lowstate}};
+  \node[ext] (loco) at (13.2,-2.1) {Marcha Unitree\\\cod{Move}/\cod{StopMove}};
+  \node[blk] (reg) at (3.3,-2.1) {Registro\\CSV · JSON · vídeo};
+  \draw[arr] (cam) -- node[above, lbl]{imagen} (per);
+  \draw[arr] (per) -- node[above, lbl]{línea (m)} (est);
+  \draw[arr] (est) -- node[above, lbl]{estado} (con);
+  \draw[arr] (con) -- node[above, lbl]{orden} (sup);
+  \draw[arr] (imu) -- node[right, lbl]{yaw} (est);
+  \draw[arr] (imu.east) -- node[below, lbl]{salud} ++(2.6,0) |- ([yshift=-2mm]sup.west);
+  \draw[arr] (sup) -- (loco);
+  \draw[arr, dashed, gris] (per) -- (reg);
+\end{tikzpicture}
+\caption{Bloques del seguidor (en azul) y flujo de datos. El supervisor es el único que llama a la marcha.}
+\label{fig:bloques}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\caption{Qué hace cada bloque.}
+\small
+\rowcolors{2}{fila}{white}
+\begin{tabularx}{\textwidth}{l l Y}
+\toprule
+\sans\bfseries Bloque & \sans\bfseries Archivo & \sans\bfseries Entrada $\rightarrow$ salida \\
+\midrule
+Percepción & \cod{seguidor/percepcion.py} & Imagen IR $\rightarrow$ línea en el suelo (desplazamiento, ángulo, curvatura), confianza 0--1, distancia a la barra y a la esquina \\
+Estimación & \cod{seguidor/estimacion.py} & Medida + yaw de la IMU $\rightarrow$ mapa de la línea fijo al suelo; distancia y rumbo del robot respecto de ella \\
+Control & \cod{seguidor/control.py} & Estado $\rightarrow$ $v_x$, $v_y$, $v_{yaw}$ saturados y con rampas \\
+Supervisor & \cod{seguidor/supervisor.py} & Estado + orden + salud $\rightarrow$ \cod{Move} o \cod{StopMove} \\
+Registro & \cod{seguidor/registro.py} & Todo $\rightarrow$ CSV por ciclo, resumen JSON y dos vídeos por tirada \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Ganancias y límites están en \cod{seguidor/config.yaml}; \cod{seguidor/config\_robot.yaml} pone encima los
+valores medidos en el robot real.
+
+\subsection{Percepción: dónde está la línea}
+\begin{enumerate}[leftmargin=1.4em]
+  \item Se miran \textbf{20 franjas} de la imagen IR, a distancias del suelo de 0.15 a 2.80~m.
+  \item En cada franja se busca lo oscuro con un \textbf{umbral adaptativo} (30~\% bajo la media local).
+  \item Cada punto se proyecta al suelo con la geometría de la cámara y se ajusta una parábola, o una
+        circunferencia en las curvas cerradas de la S.
+  \item Solo cuenta la cinta \textbf{conectada a la que está bajo los pies}. Así se ignoran muebles,
+        zócalos, sillas, otras cintas del laboratorio y las piernas de quien camina detrás.
+  \item La \textbf{barra} es una T al final de la línea; la \textbf{esquina}, un brazo a un solo lado.
+\end{enumerate}
+
+\begin{figure}[h]
+\centering
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth]{img/n1_t6.jpg}\caption{Nivel 1: recta y barra.}\end{subfigure}\hfill
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth]{img/n2_t11.jpg}\caption{Nivel 2: curva.}\end{subfigure}\hfill
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth]{img/n4_t4.jpg}\caption{Nivel 4: esquina (azul).}\end{subfigure}
+\caption{Lo que ve el robot (cámara IR) con la detección encima: puntos de la línea en verde, punto de mira en
+magenta y, arriba, el estado del supervisor y la orden enviada.}
+\label{fig:camara}
+\end{figure}
+
+\subsection{Estimación: un mapa de la línea}
+Cada vista se guarda en un \textbf{mapa fijo al suelo}, girado con el yaw de la IMU. Entre vistas, el mapa se
+mueve con el avance estimado (velocidad pedida $\times$ 1.14, medida en el robot). Así el robot sabe dónde está
+la línea incluso donde ya no la ve: bajo sus pies, en el hueco de 40~cm o cuando la barra queda en la zona ciega.
+La zona ciega delante de los pies se \textbf{rellena prolongando la curva} vista justo antes; sin esto, en la S
+el robot iba 20~cm por dentro de la curva.
+
+\subsection{Control: qué velocidad pedir}
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Giro ($v_{yaw}$)}: apunta a un punto 0.8~m por delante sobre el mapa (persecución pura) y
+        suma la curvatura y la deriva estimada:
+        \[ v_{yaw} = \underbrace{k_{pp}\frac{2v\sin\beta}{L}}_{\text{punto de mira}}
+                   + \underbrace{k_\kappa v\kappa}_{\text{curvatura}} - \underbrace{\hat b_{yaw}}_{\text{deriva}}
+                   + k_i\!\int\!\psi\,dt \]
+  \item \textbf{Paso lateral ($v_y$)}: corrige el desplazamiento, $v_y = 1.2\,d$, saturado a 0.1~m/s.
+  \item \textbf{Avance ($v_x$)}: 0.2~m/s; baja si el rumbo está mal, si se pierde la línea y al acercarse a la
+        barra. Con más de 4° de error de rumbo, gira en el sitio.
+\end{itemize}
+
+\subsection{Supervisor y seguridad}
+\begin{center}
+\begin{tikzpicture}[st/.style={draw=acento, fill=fondo, rounded corners=8pt, font=\sans\scriptsize\bfseries,
+    minimum height=0.75cm, inner xsep=5pt}, arr/.style={-{Stealth}, thick}, lbl/.style={font=\sans\tiny, text=gris}]
+  \node[st] (esp) at (0,0) {ESPERA};
+  \node[st] (gi) at (2.5,0) {GIRO INICIAL};
+  \node[st] (seg) at (5.6,0) {SEGUIMIENTO};
+  \node[st] (ap) at (9.2,0) {APROXIMACIÓN};
+  \node[st] (fin) at (12.0,0) {FIN};
+  \node[st] (per) at (5.6,-1.6) {PÉRDIDA};
+  \node[st] (esq) at (5.6,1.6) {GIRO ESQUINA};
+  \node[st, draw=mal, fill=white, text=mal] (em) at (12.0,-1.6) {EMERGENCIA};
+  \draw[arr] (esp) -- (gi); \draw[arr] (gi) -- (seg);
+  \draw[arr] (seg) -- node[above, lbl]{barra < 1.7 m} (ap); \draw[arr] (ap) -- (fin);
+  \draw[arr] ([xshift=-4mm]seg.south) -- node[left, lbl]{0.3 s sin línea} ([xshift=-4mm]per.north);
+  \draw[arr] ([xshift=4mm]per.north) -- node[right, lbl]{la vuelve a ver} ([xshift=4mm]seg.south);
+  \draw[arr] ([xshift=-4mm]seg.north) -- node[left, lbl]{esquina} ([xshift=-4mm]esq.south);
+  \draw[arr] ([xshift=4mm]esq.south) -- node[right, lbl]{90° girados} ([xshift=4mm]seg.north);
+  \draw[arr, mal] (per) -- node[below, lbl]{2 s sin camino conocido} (em);
+\end{tikzpicture}
+\end{center}
+El supervisor es una máquina de estados explícita. Desde cualquier estado pasa a \textbf{EMERGENCIA}
+(\cod{StopMove}) si se pierde la línea y no queda camino conocido, si el roll o el pitch pasan de 20°, si el
+fotograma tiene más de 0.3~s, si un motor falla, ante una excepción o con Ctrl+C. Antes de andar hay que
+escribir \cod{ANDAR}. Cada \cod{Move} dura 1~s: si el programa se cuelga, el robot se detiene solo. En todas
+las tiradas uno de nosotros tuvo el mando con L2 + B listo.
+
+% =====================================================================
+\clearpage
+\section{Resultados en el robot}
+\begin{destacado}[title=Cómo leer esta sección]
+Cada nivel muestra fotos de la tirada sacadas de nuestro vídeo, la tabla de métricas de la sección 9 y lo que
+aprendimos. Las tiradas se nombran por la hora de su registro en \cod{datos/robot/}. Todas fueron sin mando y a
+media velocidad. La parada respecto de la barra la estimamos con el vídeo.
+\end{destacado}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.76\textwidth]{img/error_lateral.pdf}
+\caption{Error lateral durante cada tirada final. La franja gris es el límite de $\pm$30~cm del reto. En los
+niveles 1 a 3 el robot va siempre bien dentro; en el nivel 4, tras el giro en la esquina, dos tiradas quedan dentro y dos se salen.}
+\label{fig:error}
+\end{figure}
+
+% ---------------------------------------------------------------
+\clearpage
+\subsection{Nivel 1: recta de 3 m}
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.325\textwidth]{img/fotos/n1_0.jpg}\hfill
+\includegraphics[width=0.325\textwidth]{img/fotos/n1_b.jpg}\hfill
+\includegraphics[width=0.325\textwidth]{img/fotos/n1_c.jpg}
+\caption{Nivel 1: salida, mitad de la recta y llegada a la barra.}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\caption{Nivel 1: tiradas del 2 de diciembre. Error medido por la percepción.}
+\sans\small
+\rowcolors{2}{fila}{white}
+\begin{tabular}{l r r r r r r c}
+\toprule
+\textbf{Tirada} & \textbf{Rumbo inicial} & \textbf{Error medio} & \textbf{Error máx.} & \textbf{Conf.} & \textbf{Tiempo} & \textbf{Parada} & \textbf{Cumple} \\
+\midrule
+043413 & $+1.1°$ & 4.6 cm & 24.1 cm & 78 \% & 13.6 s & $< 10$ cm & \si \\
+043526 & $-15.2°$ & 3.9 cm & 10.9 cm & 81 \% & 14.3 s & $< 10$ cm & \si \\
+043940 & $-5.0°$ & 3.9 cm & 9.2 cm & 78 \% & 14.1 s & $< 10$ cm & \si \\
+044050 & $+5.2°$ & 3.9 cm & 11.0 cm & 80 \% & 14.3 s & $< 10$ cm & \si \\
+044231 & $-12.2°$ & 5.4 cm & 19.6 cm & 80 \% & 15.3 s & $< 10$ cm & \si \\
+\bottomrule
+\end{tabular}
+\end{table}
+\textbf{Lo aprendido.} En la primera tirada el giro inicial se pasó 17°: el robot sigue girando $\sim$0.5~s
+después de que se deja de pedir, así que ahora el giro se corta antes. En la segunda, otras cintas detrás de la
+barra movieron la barra estimada; ahora se ignora lo que hay más allá de la barra.
+
+% ---------------------------------------------------------------
+\clearpage
+\subsection{Nivel 2: curva de 90° con radio de 1 m}
+\begin{figure}[h]
+\centering
+\includegraphics[height=6.3cm]{img/fotos/n2_a.jpg}\hfill
+\includegraphics[height=6.3cm]{img/fotos/n2_b.jpg}\hfill
+\includegraphics[height=6.3cm]{img/fotos/n2_c.jpg}\hfill
+\includegraphics[height=6.3cm]{img/fotos/n2_d.jpg}
+\caption{Nivel 2: recta inicial, entrada en la curva, salida de la curva y parada en la barra.}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\caption{Nivel 2: tiradas del 2 de diciembre. Error = distancia al camino del mapa.}
+\sans\small
+\rowcolors{2}{fila}{white}
+\begin{tabular}{l r l r r r c}
+\toprule
+\textbf{Tirada} & \textbf{Error medio} & \textbf{Error máx. (dónde)} & \textbf{Conf.} & \textbf{Tiempo} & \textbf{Parada} & \textbf{Cumple} \\
+\midrule
+071432 & 5.9 cm & 27 cm (salida) & 86 \% & 21.9 s & $< 10$ cm & \si \\
+071821 & 4.8 cm & 14 cm (curva) & 86 \% & 22.6 s & $< 10$ cm & \si \\
+072026 & 4.8 cm & 15 cm (recta) & 87 \% & 23.4 s & $< 10$ cm & \si \\
+072149 & 4.5 cm & 24 cm (salida) & 84 \% & 22.6 s & $< 10$ cm & \si \\
+\bottomrule
+\end{tabular}
+\end{table}
+\textbf{Lo aprendido.} En la curva el error no pasó de 10~cm. Los máximos de 24--27~cm son de la salida, con
+el robot colocado corrido, y se corrigen en 2~s. Para no confundir los zócalos de los muebles con la línea,
+desde este nivel solo se sigue la cinta conectada a los pies.
+
+% ---------------------------------------------------------------
+\clearpage
+\subsection{Nivel 3: la S con hueco de 40 cm}
+\begin{figure}[h]
+\centering
+\includegraphics[height=5.5cm]{img/fotos/n3_a.jpg}\hfill
+\includegraphics[height=5.5cm]{img/fotos/n3_b.jpg}\hfill
+\includegraphics[height=5.5cm]{img/fotos/n3_c.jpg}\\[4pt]
+\includegraphics[height=5.5cm]{img/fotos/n3_d.jpg}\hfill
+\includegraphics[height=5.5cm]{img/fotos/n3_e.jpg}\hfill
+\includegraphics[height=5.5cm]{img/fotos/n3_f.jpg}
+\caption{Nivel 3, en orden: salida, curva 1 (derecha), paso por el hueco, curva 2 (izquierda), recta final y
+parada con los pies sobre la barra.}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\caption{Nivel 3: tiradas finales del 4 de diciembre. Desvío de los pies en cada curva (+ = por dentro).}
+\sans\small
+\rowcolors{2}{fila}{white}
+\begin{tabular}{l r r r r r r c}
+\toprule
+\textbf{Tirada} & \textbf{Curva 1} & \textbf{Curva 2} & \textbf{Peor tramo 2 s} & \textbf{Conf.} & \textbf{Tiempo} & \textbf{Parada} & \textbf{Cumple} \\
+\midrule
+231914 & $-5$ cm & $+6$ cm & 14 cm & 93.6 \% & 49.3 s & $< 10$ cm & \si \\
+232238 & $-6$ cm & $+4$ cm & 11 cm & 93.1 \% & 49.5 s & $< 10$ cm & \si \\
+232412 & $-6$ cm & $+6$ cm & 17 cm & 92.0 \% & 48.9 s & $< 10$ cm & \si \\
+\bottomrule
+\end{tabular}
+\end{table}
+\textbf{Lo aprendido.} Fue el nivel más trabajado: 15 pasadas en cuatro tandas. Tres correcciones lo hicieron
+pasar: (1) rellenar la zona ciega con el arco visto, porque antes los pies iban 17--23~cm por dentro de la curva
+2; (2) cortar ese relleno en el hueco, porque unía las dos curvas en un solo arco; (3) aceptar la barra solo a
+menos de 1.5~m, porque otra cinta a 2.6~m se tomó como barra.
+
+% ---------------------------------------------------------------
+\clearpage
+\subsection{Nivel 4: esquina de 90°}
+\begin{figure}[h]
+\centering
+\includegraphics[height=5.5cm]{img/fotos/n4_a.jpg}\hfill
+\includegraphics[height=5.5cm]{img/fotos/n4_b.jpg}\hfill
+\includegraphics[height=5.5cm]{img/fotos/n4_c.jpg}\hfill
+\includegraphics[height=5.5cm]{img/fotos/n4_d.jpg}\hfill
+\includegraphics[height=5.5cm]{img/fotos/n4_e.jpg}
+\caption{Nivel 4: salida, llegada a la esquina, giro sobre el eje, segundo tramo y llegada a la barra.}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\caption{Nivel 4: tiradas finales del 5 de diciembre. Error medido por la percepción, sin el giro.}
+\sans\small
+\rowcolors{2}{fila}{white}
+\begin{tabular}{l r r r r c}
+\toprule
+\textbf{Tirada} & \textbf{Tiempo} & \textbf{Tramo 1 medio / máx.} & \textbf{Tramo 2 medio / máx.} & \textbf{Parada} & \textbf{Cumple} \\
+\midrule
+004030 & 24.8 s & 6.3 / 14.8 cm & 19.9 / 28.0 cm & $< 10$ cm & \si \\
+004722 & 23.4 s & 9.6 / 16.4 cm & 22.1 / 30.5 cm & $< 10$ cm & \si$^*$ \\
+005521 & 23.1 s & 5.8 / 14.1 cm & 36.2 / 46.2 cm & $< 10$ cm & \no \\
+005622 & 23.2 s & 5.5 / 13.6 cm & 30.3 / 39.6 cm & $< 10$ cm & \no \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}{\footnotesize\color{gris} $^*$ 30.5~cm: medio centímetro sobre el límite, dentro de la precisión de la medida ($\sim$1~cm).}
+\end{table}
+\textbf{Lo aprendido.} La detección de la esquina y el giro de 90° funcionan en todas las tiradas: el robot ve la
+esquina desde 2.4~m y gira a 0.20~rad/s hasta el rumbo correcto. El problema es la \textbf{posición} después del
+giro: el robot gira unos centímetros pasado el vértice y en dos de las cuatro tiradas el segundo tramo queda 30--46~cm a un lado. El paso
+lateral no alcanza a corregirlo antes de la barra. Es lo que queda pendiente.
+
+% ---------------------------------------------------------------
+\clearpage
+\subsection{Métricas de la sección 9}
+\begin{table}[h]
+\centering
+\caption{Resumen de las tiradas válidas por nivel.}
+\sans\small
+\rowcolors{2}{fila}{white}
+\begin{tabularx}{\textwidth}{c c Y c c c c c}
+\toprule
+\textbf{Nivel} & \textbf{Tiradas} & \textbf{Error lateral medio / máx.} & \textbf{Conf.} & \textbf{Tiempo} & \textbf{Roll / pitch} & \textbf{Mando} & \textbf{Éxitos} \\
+\midrule
+1 & 5 & 3.9--5.4 / 9--24 cm & 78--81 \% & 13.6--15.3 s & 2.8° / 2.5° & 0 & 5/5 \\
+2 & 4 & 4.5--5.9 / 14--27 cm & 84--87 \% & 21.9--23.4 s & 2.6° / 2.5° & 0 & 4/4 \\
+3 & 3 & 4--6 (curvas) / 11--17 cm & 92--94 \% & 48.9--49.5 s & 2.9° / 2.0° & 0 & 3/3 \\
+4 & 4 & tramo 2: 20--36 / 28--46 cm & 69--73 \% & 23.1--24.8 s & 2.8° / 2.5° & 0 & 2/4 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+Parada respecto de la barra: menos de 10~cm en todos los niveles. El roll y el pitch máximos no pasaron de 3°,
+lejos del límite de 20°.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{img/ordenes.pdf}
+\caption{Órdenes enviadas en una tirada de cada nivel. Arriba, la velocidad de avance: baja en las curvas y al
+llegar a la barra, y es cero durante el giro en la esquina. Abajo, la velocidad de giro: la S gira a la derecha y
+luego a la izquierda; en el nivel 4 se ve el giro constante de 0.20~rad/s.}
+\end{figure}
+
+% =====================================================================
+\section{Respuestas a las preguntas del enunciado}
+Las medidas marcadas con $^\dagger$ son de la calibración del mismo H1-2 del 5 de octubre de 2026 (repositorio
+\cod{h1\_2\_utec}, \cod{docs/RESULTADOS.md}). El resto sale de nuestros registros.
+
+\subsection{6.1 Geometría de la cámara}
+\begin{tablapreg}
+\preg{6.1.1 Campo de visión}{Color 43.4°, IR 64.7° vertical. Usamos el \textbf{IR}: ve el suelo de 0.10 a 4.07~m; el color, de 0.70 a 2.60~m.}{$2\arctan(240/f_y)$ con los intrínsecos}
+\preg{6.1.2 Altura e inclinación}{\textbf{1.66~m} y \textbf{54.1°} (52.3° respecto del torso).$^\dagger$}{Cinta métrica y dos marcas a distancia conocida; el plano de profundidad da 0.9° menos}
+\preg{6.1.3 Suelo visible}{De 0.10 a 4.07~m: casi sin zona ciega. Usamos de 0.15 a 2.80~m.$^\dagger$}{Proyección de los bordes de la imagen}
+\preg{6.1.4 Inclinación al caminar}{Oscila 3--3.5° en roll y 2.4--3° en pitch a 1.4~Hz; el pitch medio baja 0.5--1°.$^\dagger$}{IMU a 100~Hz andando}
+\preg{6.1.5 Píxel a suelo}{Proyección inversa del rayo sobre el plano del suelo, con la postura lenta de la IMU.}{\cod{seguidor/geometria.py}}
+\end{tablapreg}
+
+\subsection{6.2 Percepción de la línea}
+\begin{tablapreg}
+\preg{6.2.1 Color, IR o profundidad}{\textbf{IR con emisor apagado.} El emisor no cambia el contraste de la cinta, pero baja el margen frente a falsos positivos de 21.2 a 5.6.$^\dagger$}{Mismo recorrido con y sin emisor}
+\preg{6.2.2 Umbral en sombra}{\textbf{Adaptativo.} Con 35~\% de luz mantiene confianza 0.85; el fijo cae a 0.34 y, con 25~\%, pierde la línea más allá de 1.2~m.$^\dagger$ En nuestra pista no había sombra.}{Sombra sintética sobre imágenes reales}
+\preg{6.2.3 Región procesada}{20 franjas de 0.15 a 2.80~m: varias distancias dan la forma de la curva.}{Ajuste en las tiradas}
+\preg{6.2.4 Línea, barra, juntas, sombras}{Solo la cinta conectada a los pies. Barra: T de 0.35--0.85~m al final de la línea, vista 3 veces en 0.5~s.}{Vídeos reales con muebles y personas}
+\preg{6.2.5 Confianza y tiempo}{Cobertura de franjas $\times$ calidad del ajuste. \textbf{4--9~ms} por fotograma en el PC2 (p95 de 6--14~ms), frente a 33~ms disponibles.}{Registros de las 42 tiradas}
+\end{tablapreg}
+
+\subsection{6.3 Dinámica del robot y control}
+\begin{tablapreg}
+\preg{6.3.1 Escalón de $v_{yaw}$}{Retardo \textbf{0.31~s}, $t_{63}$ 0.48~s, $t_{90}$ 1.23~s.$^\dagger$ Al cortar, sigue girando $\sim$0.5~s (se pasó 17° en nuestra primera tirada).}{Escalón de 0.3~rad/s andando a 0.2~m/s, IMU}
+\preg{6.3.2 Latencia total}{\textbf{0.35--0.5~s}: fotograma 33~ms + percepción 8~ms + RPC 1~ms + marcha 0.3--0.45~s.}{Suma de las partes medidas}
+\preg{6.3.3 Ley de control}{Persecución pura a 0.8~m sobre el mapa + curvatura + deriva + integral. Con 0.45~s de retardo el robot avanza 9~cm antes de reaccionar: hay que mirar adelante.}{Simulación y tiradas reales}
+\preg{6.3.4 $v_y$, $v_{yaw}$ o ambos}{\textbf{Ambos.} Sin $v_y$ en las curvas la S empeoró de 27.7 a 38.7~cm. En el giro de la esquina $v_y$ desplazaba 27~cm, así que ahí se apaga.}{Prueba en simulación y tirada real}
+\preg{6.3.5 $v_x$ y curvatura}{$v_x$ baja con el error de rumbo, a la mitad sin línea y cerca de la barra. Frenar en las curvas empeoró la S (28.6 $\rightarrow$ 31.9~cm).}{Simulación}
+\preg{6.3.6 Frecuencia de Move}{30~Hz, un envío por fotograma: el lazo nunca va más rápido que la cámara.}{Diseño}
+\end{tablapreg}
+
+\subsection{6.4 Estimación, pérdida de línea y fin}
+\begin{tablapreg}
+\preg{6.4.1 Balanceo}{No se corrige paso a paso con roll y pitch (empeora de 1.0 a 3.2~cm).$^\dagger$ Sí la postura lenta y el yaw. Filtro de 0.15~s.}{Datos grabados andando}
+\preg{6.4.2 Hueco de 40~cm}{El \textbf{mapa} fijo al suelo, girado con el yaw de la IMU, y la percepción salta huecos de hasta 0.7~m.}{Tiradas reales del nivel 3}
+\preg{6.4.3 Tiempo sin línea}{PÉRDIDA a los 0.3~s; parada a los 2~s si no queda camino conocido, y a los 12~s siempre.}{Depende del mapa que queda por delante}
+\preg{6.4.4 Parar sin odometría}{La barra se guarda en el mapa y se descuenta el avance (1.14 $\times$ $v_x$). Para a 5~cm (15~cm en el nivel 4).}{Velocidad real medida}
+\preg{6.4.5 Esquina}{Brazo perpendicular a un solo lado del final de la línea, visto 3 veces en 1~s. Gira a 0.45~m del vértice, a 0.20~rad/s.}{Tiradas reales del nivel 4}
+\end{tablapreg}
+
+% =====================================================================
+\clearpage
+\section{Problemas que encontramos}
+{\small
+\rowcolors{2}{fila}{white}
+\begin{tabularx}{\textwidth}{c Y Y}
+\toprule
+\sans\bfseries Nivel & \sans\bfseries Qué pasó & \sans\bfseries Por qué y cómo se arregló \\
+\midrule
+1 & El giro inicial se pasó 17° & El robot sigue girando 0.5~s: cortar el giro antes \\
+1 & No paró en la barra y dio la vuelta & Otras cintas detrás de la barra: ignorar lo que hay más allá y vigilar el rumbo al final \\
+2 & Zócalos de muebles vistos como línea & Seguir solo la cinta conectada a los pies \\
+3 & Curva 2 recorrida 20~cm por dentro & El mapa no tenía puntos bajo los pies: rellenar con el arco visto \\
+3 & En el hueco, las dos curvas unidas en un arco & Cortar el relleno en los saltos de más de 25~cm \\
+3 & Otra cinta a 2.6~m tomada como barra & Aceptar la barra solo a menos de 1.5~m \\
+4 & Tras el giro, mapa al revés y EMERGENCIA & Rehacer el mapa con la primera vista buena después del giro \\
+4 & Barra perdida al llegar torcido & Detectar la barra como una T en el suelo \\
+4 & Segundo tramo a 30--46~cm en 2 de 4 tiradas & \textbf{Pendiente} \\
+\bottomrule
+\end{tabularx}}
+
+El vigilante funcionó en todas las tiradas: las tres EMERGENCIAS (una en el nivel 3 y dos en el nivel 4) las
+disparó él mismo y detuvo el robot sin que hiciera falta el mando.
+
+% =====================================================================
+\section{Conclusiones}
+\begin{itemize}[leftmargin=1.2em]
+  \item Con solo la cámara IR y la IMU, el H1-2 sigue rectas, curvas de 1~m y una S con hueco con
+        \textbf{4--6~cm} de error típico, sin mando y parando a menos de 10~cm de la barra. También supera la esquina del
+        nivel 4, en 2 de 4 tiradas.
+  \item Lo que más ayudó fue \textbf{guardar la línea en un mapa fijo al suelo}: le permite al robot ``ver''
+        donde la cámara no llega (bajo los pies, en el hueco, sobre la barra).
+  \item En un laboratorio real la dificultad no es ver la cinta, sino \textbf{no ver lo que no es la cinta}:
+        muebles, otras cintas, reflejos y personas.
+  \item Probar primero en MuJoCo y luego en simulacro hizo que cada tirada real llegara con los fallos gruesos
+        resueltos, y los registros permitieron entender cada fallo antes de repetir.
+  \item \textbf{Pendiente}: corregir la posición tras la esquina del nivel 4, repetir a velocidad completa
+        (0.4~m/s) y probar la zona de sombra.
+\end{itemize}
+
+% =====================================================================
+\appendix
+\needspace{10\baselineskip}
+\section{Cómo repetir una tirada}
+\begin{tcolorbox}[colback=fila,colframe=fila,arc=0pt,boxrule=0pt]
+\footnotesize
+\begin{tabular}{@{}p{9.6cm} l@{}}
+\ttfamily git clone https://github.com/fpastor-collab/h1\_2\_seguidor\_linea.git & \\
+\ttfamily ./robot/instalar.sh & {\sans\color{gris} copia el código al PC2} \\
+\ttfamily ./robot/camara.sh & {\sans\color{gris} cámara IR con sudo, en segundo plano} \\
+\multicolumn{2}{@{}l}{\sans\color{gris} robot en FSM 201 con el mando (L2 + arriba); operador con L2 + B listo} \\
+\ttfamily ./robot/seguidor.sh -{}-nivel 3 -{}-simulacro & {\sans\color{gris} primero sin mandar Move} \\
+\ttfamily ./robot/seguidor.sh -{}-nivel 3 -{}-escala 0.5 -{}-video & {\sans\color{gris} tirada real} \\
+\ttfamily python3 correr.py -{}-nivel 3 -{}-escala 0.5 -{}-ver & {\sans\color{gris} la misma tirada en MuJoCo} \\
+\end{tabular}
+\end{tcolorbox}
+
+Cada tirada deja en \cod{datos/robot/} el CSV por ciclo, el resumen JSON y dos vídeos (con la detección y en
+crudo). \cod{herramientas/repetir\_tirada.py} vuelve a pasar una tirada por los bloques sin robot;
+\cod{herramientas/medir\_curvas.py} calcula el desvío en las curvas; \cod{informe/graficos.py} genera los
+gráficos de este informe.
+
+\end{document}

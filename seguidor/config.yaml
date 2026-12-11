@@ -1,0 +1,167 @@
+# Configuración del SEGUIDOR (lo que el equipo mide y ajusta). Nada de esto se lee del simulador:
+# la sección camara sale de herramientas/medir_camara.py (datos/medida_camara.json).
+
+camara:
+  ancho: 640
+  alto: 480
+  # Cámara IR IZQUIERDA de la D435i, 640x480, sin emisor (como el equipo de smorales): 80.4° x 64.7° de campo.
+  # Antes se usaba la de color (fx 604.1, fy 603.6, cx 321.3, cy 236.4 en el real): ve 55.8° x 43.4° y el suelo
+  # solo desde ~0.7 m, y con eso la S de radio 1 m (nivel 3) no salía.
+  flujo: ir
+  fx: 379.0
+  fy: 379.0
+  cx: 319.5
+  cy: 239.5
+  altura_m: 1.701           # medido: plano de profundidad (datos/medida_camara.json)
+  inclinacion_deg: 52.16    # medido (montaje + pitch del torso de pie)
+  x_respecto_pies_m: 0.083   # medido "con cinta"
+  y_respecto_pies_m: 0.015
+  yaw_deg: 3.08             # medido con la línea en el robot real (RESULTADOS.md del equipo); el plano no lo da
+  roll_imu_ref_deg: 0.10    # roll/pitch del torso cuando se midió (para compensar el balanceo)
+  pitch_imu_ref_deg: -0.14
+
+percepcion:
+  x_min_m: 0.15             # primera franja (IR: el suelo se ve desde ~0.10 m; color: 0.70). Cerca de los pies el
+                            # mapa queda siempre recién visto (con 0.30, en la S derivaba hasta 20 cm)
+  x_max_m: 2.80             # última franja: hasta donde la cinta aún tiene varios píxeles (color: 2.60)
+  n_franjas: 20             # (color: 14)
+  media_franja: 2           # filas a cada lado que se promedian
+  ventana_adaptativa: 61    # px, media local para el umbral adaptativo
+  contraste_min: 0.30       # oscuro = 30 % por debajo de la media local
+  ancho_linea_m: [0.025, 0.30]   # hasta 30 cm: la línea oblicua en curva cruza la franja más ancha
+  ancho_barra_m: [0.35, 0.85]
+  barrido_barra_px: 80      # filas que se barren tras el último punto de la línea buscando la barra
+  barra_centrada_m: 0.12    # la barra debe estar centrada sobre la prolongación de la línea
+  barra_kappa_max: 0.25     # y con la línea casi recta (una curva vista de frente no es la barra)
+  barra_hueco_max_m: 0.60   # la barra, a menos de esto pasado el último punto de la línea (sillas en el lab)
+  barra_x_min_m: 0.60       # con la IR se ve el cuadro de salida a los pies: su borde no es la barra
+  seguir_cinta: true        # solo la mancha conectada a la cinta de los pies, recorrida en el suelo (robot real,
+                            # nivel 2). En el nivel 3 salta el hueco de 40 cm (correr.py pone cinta_saltos_hueco 1)
+  cinta_paso_m: 0.12
+  cinta_inicio_max_m: 1.2   # el punto más cercano de la cinta tiene que estar a menos de esto
+  cinta_salto_max_m: 0.35   # entre puntos de franjas de la cadena (muebles al fondo)
+  cinta_cono_deg: 40
+  cinta_pasos_max: 30
+  cinta_x_max_m: 3.5
+  cinta_submuestreo_px: 2
+  cinta_saltos_hueco: 0     # cuántos huecos puede saltar el recorrido por imagen (0: ninguno; nivel 3: 1)
+  cinta_hueco_max_m: 0.70   # la otra mancha, a menos de esto del final (hueco de 40 cm + margen)
+  cinta_hueco_cono_deg: 30
+  cinta_hueco_min_px: 15
+  cinta_tras_hueco_m: 1.0  # tras saltar el hueco, seguir la cinta solo hasta esto más allá (el 2.º arco lejano torcía el mapa)
+  cinta_corte_t_m: 0.0      # >0: el recorrido para donde lo oscuro de delante es más ancho que esto (la T; nivel 3: 0.12)
+  detectar_esquina: true    # nivel 4: esquina en ángulo recto
+  esquina_borde_m: 0.10     # el tramo ancho debe EMPEZAR a menos de esto de la prolongación de la línea
+  esquina_brazo_min_m: 0.40 # y medir al menos esto (la barra está centrada; una curva no empieza pegada)
+  esquina_kappa_max: 0.25   # con la línea de llegada casi recta
+  esquina_min_puntos: 4     # puntos de línea mínimos para fiarse de que llega recta
+  esquina_suelo: false      # nivel 4 (real): detectar la esquina proyectando lo oscuro al suelo (correr.py lo activa)
+  esquina_suelo_cobertura: 0.7  # fracción del brazo (0.08-0.40 m a un lado) que debe verse oscura
+  esquina_recta_m: 0.03     # los 2 puntos más lejanos, a menos de esto de la recta ajustada (curva -> no)
+  mascara_rect: []          # con los brazos colgando no se ven manos (medir_camara)
+  compensar_imu: true
+  distancia_mira_m: 1.5     # punto de mira sobre la línea (justo pasada la zona ciega)
+  min_puntos: 3
+  atipico_m: 0.08
+  cobertura_plena: 0.35     # con el 35 % de franjas con línea, confianza por cobertura = 1
+  resid_escala_m: 0.03
+  ventana_local_m: 1.0      # reajuste con lo cercano (desplazamiento, ángulo y confianza); 0 = sin reajuste
+  ajuste_circulo: true      # si la parábola da poca confianza, probar una circunferencia (arcos de ~180°)
+  circulo_si_conf_bajo: 0.6
+  circulo_radio_max_m: 5.0
+  peso_cercana: 0.9
+  usar_acuerdo: false       # EXPERIMENTAL (nivel 3): confianza por acuerdo con el mapa. Con la cámara de color
+                            # no arregló la S y empeoró el nivel 2 (pies a 36 cm): apagado hasta probar con IR
+  acuerdo_m: 0.06           # un punto "acuerda" con el camino conocido si está a menos de esto
+  acuerdo_puntos: 3         # con 3 puntos de acuerdo, confianza por acuerdo plena
+  acuerdo_peso: 0.7         # la confianza por acuerdo llega como mucho a esto (la propia puede ser más)
+
+estimacion:
+  confianza_min: 0.35
+  tau_filtro_s: 0.15        # paso bajo sobre d y psi (más = menos balanceo, más retardo)
+  factor_vx: 1.06           # velocidad real / pedida en régimen (herramientas/calibrar_vx.py)
+  calib_vx_pedida: [0.0, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.40]
+  calib_vx_real:   [0.0, 0.064, 0.114, 0.161, 0.214, 0.267, 0.318, 0.412]
+  tau_vx_s: 0.7
+  avance_diagonal_deg: 7.5  # el robot avanza 7.5° a la izquierda del eje de la cámara (medido en el real)             # la marcha tarda en alcanzar la velocidad pedida (primer orden)
+  ventana_vel_barra_s: 1.5
+  barra_salto_max_m: 0.40   # con la barra ya situada, una vista que salte más que esto se ignora
+  barra_tras_s_ida_deg: 0.0     # nivel 3 (correr.py: 120): barra solo tras girar esto a un lado ...
+  barra_tras_s_vuelta_deg: 0.0  # ... y esto de vuelta (correr.py: 60)
+  barra_aceptar_max_m: 99.0 # la barra solo se acepta por 1.ª vez más cerca que esto (nivel 3: 1.5)
+  barra_confirmar: 3        # vistas de la barra en barra_ventana_s para darla por buena
+  barra_ventana_s: 0.5
+  distancia_mira_m: 0.8     # punto de mira A LO LARGO DEL CAMINO del mapa (puede estar en la zona ciega)
+  fusion_max_m: 0.30        # una vista nueva se une al camino si empieza a menos de esto
+  fusion_conservar_m: 0.0   # >0: conservar el punto viejo que queda detrás de la vista nueva (zona ciega; nivel 3: 0.03)
+  rellenar_ciega: false     # nivel 3: la zona ciega se rellena prolongando el arco/recta de lo visto cerca
+  rellenar_largo_m: 1.0     # ... ajustado con lo visto en este primer tramo (puntos cada ~15 cm)
+  ventana_deriva_s: 0.42    # = un periodo del balanceo (2.4 Hz medido): lo cancela
+  retardo_giro_s: 0.25      # retardo orden -> giro medido
+  tau_deriva_s: 0.5         # paso bajo del observador de deriva
+  deriva_vyaw_max: 0.0      # >0: el observador no aprende si se pide más giro que esto (nivel 3, correr.py: 0.08)
+  esquina_confirmar: 3      # vistas seguidas de la esquina para darla por buena
+  esquina_ventana_s: 1.0
+  esquina_dispersion_m: 0.25
+  esquina_ignorar_s: 3.0    # tras girar una esquina, no buscar otra durante este tiempo
+
+control:
+  vx_max: 0.4               # límite del reto
+  vy_max: 0.2
+  vyaw_max: 0.5
+  ley: rumbo                # "rumbo" (PI de rumbo + vy) o "pure_pursuit"
+  # --- ley "rumbo"
+  k_psi: 2.5                # rad/s por rad: solo para el giro en el sitio de la salida
+  k_pp: 1.0                 # persecución pura: vyaw = k_pp * v * 2 sin(beta) / cuerda. Con 1.5 giraba de más y en
+                            # las curvas a la IZQUIERDA (se suma la deriva) se metía 28 cm dentro de la S
+  vx_min_curva: 0.10        # no bajar de esto por ángulo (avanzar en la curva)
+  kappa_curva: 99           # apagado (99). Con 0.5 / 0.25 m/s la S empeoró (pies 28.6 -> 31.9 cm): más tiempo en
+                            # la curva = más deriva acumulada. 1/m: con más curvatura del mapa ...
+  vx_curva: 0.25            # ... no pasar de esta velocidad
+  ki_psi: 0.4               # integral: solo el residuo que no explica el observador de deriva
+  integrar_bajo_deg: 4      # integra solo si |psi| < 4°
+  k_sesgo: 1.0              # prealimentación de la deriva estimada (estimacion.sesgo_yaw)
+  k_kappa: 0.5              # prealimentación de curvatura: vyaw += k * v_real * kappa
+  vy_kappa_max: 0.15        # paso lateral solo si |kappa| < esto
+  vy_kappa_corte: 0.0       # >0 (ley rumbo): vy *= max(0, 1 - |kappa_camino| / esto); nivel 3: 0.5 (en curva, vy = 0)
+  girar_en_sitio_deg: 4     # si |psi| > 4°, vx = vy = 0 y solo gira
+  k_d_yaw: 0.3              # rad/s por m: apuntar un poco hacia la línea
+  k_vy: 1.2                 # m/s por m: centrar con paso lateral (saturado en vy_max)
+  # --- ley "pure_pursuit"
+  distancia_mira_m: 1.4     # punto de mira dentro del tramo visible
+  k_yaw: 1.0
+  ki_yaw: 0.3               # integral (rad/s por rad·s): compensa la deriva de rumbo
+  integral_max: 0.5         # rad·s, anti-windup
+  k_vy_pp: 0.0              # vy en pure pursuit (pregunta 6.3.4)
+  vx_min_giro: 0.15
+  frenar_por_angulo: 0.8
+  frenar_por_curvatura: 1.0
+  k_fin: 0.5                # vx <= k_fin * distancia a la barra
+  vx_min_fin: 0.12
+  factor_vx: 1.06
+  acel_vx: 0.4              # m/s^2
+  acel_vy: 0.4
+  acel_vyaw: 1.0            # rad/s^2
+
+supervisor:
+  max_espera_s: 3.0
+  perdida_tras_s: 0.3
+  max_sin_linea_s: 2.0      # sin verla Y sin camino conocido por delante
+  max_sin_ver_s: 12.0       # tope absoluto sin ver la línea
+  min_camino_m: 0.20
+  vx_factor_perdida: 0.5
+  aproximacion_a_m: 1.7    # por debajo, la barra ya no se ve bien: se sigue a estima
+  parar_a_m: 0.05
+  aprox_max_giro_deg: 35    # EMERGENCIA si en la aproximación el rumbo cambia más (robot real 2026-12-02: dio la vuelta).
+                            # 35 y no 25: en el nivel 2 (recta final de 1.5 m) la aproximación puede empezar al final de la curva
+  aprox_max_s: 15           # EMERGENCIA si la aproximación dura más (desde 1.7 m a ~0.1 m/s son ~11 s; normal ~5-7 s)           # parar cuando la barra estimada esté a esto de los pies
+  max_edad_fotograma_s: 0.3
+  max_inclinacion_deg: 20
+  girar_esquina_a_m: -0.02  # empezar el giro cuando la esquina (a estima) esté a esto de los pies. En la sim la
+                            # estima llega ~10 cm corta tras la zona ciega: con 0.08 giraba 18 cm antes
+  vyaw_giro: 0.40           # rad/s del giro sobre el eje en la esquina
+  vyaw_giro_min: 0.12
+  k_giro: 1.5               # rad/s por rad de error (frena al acercarse a los 90°)
+  giro_tolerancia_deg: 4
+  k_vy_giro: 0.15           # m por rad: al girar en el sitio el robot se desplaza de lado (gira alrededor de un
+                            # punto a ~15 cm, como midió el equipo en el real): vy = k * vyaw lo compensa

@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+datos/*.mp4
+datos/*.png
+sim/modelo/escena_*.xml
+*.tar.gz
+datos/**/*.mp4
+datos/**/*.png
+datos/**/*.jpg
+informe/*.aux
+informe/*.fdb_latexmk
+informe/*.fls
+informe/*.log
+informe/*.out
+informe/*.toc
