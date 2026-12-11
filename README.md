@@ -15,7 +15,7 @@ El H1-2 sigue una cinta de 5 cm con solo la cámara IR de la cabeza y la IMU. Lo
 | 3 · S con hueco de 40 cm | [nivel3_robot.mp4](videos/nivel3_robot.mp4) | [nivel3_camara.mp4](videos/nivel3_camara.mp4) |
 | 4 · esquina de 90° | [nivel4_robot.mp4](videos/nivel4_robot.mp4) | [nivel4_camara.mp4](videos/nivel4_camara.mp4) |
 
-Los vídeos del celular y los de la cámara son de tiradas distintas del mismo día. Los de la cámara corresponden a las tiradas 043526, 071821, 232412 y 004030 de `datos/robot/`. Todas las tiradas se hicieron a media velocidad (`--escala 0.5`).
+Los vídeos del celular son del mismo día que los de la cámara, pero no necesariamente de la misma tirada. Los de la cámara corresponden a las tiradas 043526, 071821, 232412 y 004030 de `datos/robot/`. Todas las tiradas se hicieron a media velocidad (`--escala 0.5`).
 
 ## Simulación
 
