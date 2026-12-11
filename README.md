@@ -1,5 +1,24 @@
 # Seguidor de línea H1-2: espacio de simulación (reto R40-RT-H1_2-0001)
 
+**Reto R40-RT-H1_2-0001 (UTEC, Capacitación Unitree H1-2 – Robotics 4.0).** Franco Pastor Alatrista y Gianmarco Humpiri, diciembre de 2026.
+El H1-2 sigue una cinta de 5 cm con solo la cámara IR de la cabeza y la IMU. Los cuatro niveles se superaron en el robot real, sin mando.
+
+- **Informe:** [`informe/informe.pdf`](informe/informe.pdf)
+- **Registros de las tiradas reales:** [`datos/robot/`](datos/robot/)
+
+## Vídeos
+
+| Nivel | Robot (celular) | Lo que ve el robot (cámara IR + detección) |
+|---|---|---|
+| 1 · recta de 3 m | [nivel1_robot.mp4](videos/nivel1_robot.mp4) | [nivel1_camara.mp4](videos/nivel1_camara.mp4) |
+| 2 · curva de 90°, R 1 m | [nivel2_robot.mp4](videos/nivel2_robot.mp4) | [nivel2_camara.mp4](videos/nivel2_camara.mp4) |
+| 3 · S con hueco de 40 cm | [nivel3_robot.mp4](videos/nivel3_robot.mp4) | [nivel3_camara.mp4](videos/nivel3_camara.mp4) |
+| 4 · esquina de 90° | [nivel4_robot.mp4](videos/nivel4_robot.mp4) | [nivel4_camara.mp4](videos/nivel4_camara.mp4) |
+
+Los vídeos del celular y los de la cámara son de tiradas distintas del mismo día. Los de la cámara corresponden a las tiradas 043526, 071821, 232412 y 004030 de `datos/robot/`. Todas las tiradas se hicieron a media velocidad (`--escala 0.5`).
+
+## Simulación
+
 MuJoCo + el modelo H1-2 de Unitree (12 gdl de piernas) + la política de marcha preentrenada
 de `unitree_rl_gym` (LSTM, pesos cargados con numpy, sin torch), que hace el papel del control de
 marcha de Unitree: el seguidor solo pide `Move(vx, vy, vyaw)`, como en el robot real.
