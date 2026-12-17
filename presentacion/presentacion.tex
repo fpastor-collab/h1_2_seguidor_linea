@@ -65,8 +65,8 @@
 {\small Seguimiento de una cinta en el suelo con la cámara RealSense D435i de la cabeza\par}
 \vspace{0.8cm}
 {\small
-\textbf{Gianmarco Humpiri} -- operador de seguridad\\[2pt]
-\textbf{Franco Pastor Alatrista} -- responsable de desarrollo\par}
+\textbf{Franco Pastor Alatrista} -- responsable de desarrollo\\[2pt]
+\textbf{Gianmarco Humpiri} -- operador de seguridad\par}
 \vspace{0.6cm}
 {\footnotesize\color{gris} Departamento de Ingeniería Mecatrónica, UTEC\\Diciembre de 2026\par}
 \end{minipage}
@@ -75,18 +75,6 @@
 % =====================================================================
 \begin{frame}{Equipo y responsabilidades}
 \begin{columns}[T,onlytextwidth]
-\begin{column}{0.47\textwidth}
-\textbf{Gianmarco Humpiri}\\
-{\small\color{gris} Operador de seguridad\par}
-\vspace{0.15cm}
-\small
-\begin{itemize}
-  \item Mando en la mano en todas las tiradas, con L2 + B listo para la parada de emergencia.
-  \item Revisión antes de cada tirada: FSM 201, motores sin fallo, batería y posición de salida.
-  \item Franja de 1.5~m libre alrededor de la pista.
-  \item Llevó el robot con el mando en la grabación de datos, en los simulacros y midió en la pista.
-\end{itemize}
-\end{column}
 \begin{column}{0.47\textwidth}
 \textbf{Franco Pastor Alatrista}\\
 {\small\color{gris} Responsable de desarrollo\par}
@@ -97,6 +85,18 @@
   \item Simulador en MuJoCo y calibración de la cámara IR.
   \item Despliegue en el PC2 por SSH y ejecución de las tiradas.
   \item Análisis de los registros entre tiradas.
+\end{itemize}
+\end{column}
+\begin{column}{0.47\textwidth}
+\textbf{Gianmarco Humpiri}\\
+{\small\color{gris} Operador de seguridad\par}
+\vspace{0.15cm}
+\small
+\begin{itemize}
+  \item Mando en la mano en todas las tiradas, con L2 + B listo para la parada de emergencia.
+  \item Revisión antes de cada tirada: FSM 201, motores sin fallo, batería y posición de salida.
+  \item Franja de 1.5~m libre alrededor de la pista.
+  \item Llevó el robot con el mando en la grabación de datos, en los simulacros y midió en la pista.
 \end{itemize}
 \end{column}
 \end{columns}
@@ -127,15 +127,16 @@ El H1-2 debe caminar siguiendo una cinta de 5~cm y detenerse solo en la barra de
 \rowcolors{2}{fila}{white}
 \begin{tabular}{>{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{3.1cm}}
 \toprule
-Altura de la cámara & 1.66~m \\
-Inclinación & 54° \\
-Suelo visible & 0.10 a 4.07~m \\
-Balanceo al caminar & 1.4~Hz \\
+Altura de la cámara & 1.66~m$^\dagger$ \\
+Inclinación & 54°$^\dagger$ \\
+Suelo visible & 0.10 a 4.07~m$^\dagger$ \\
+Balanceo al caminar & 1.4~Hz$^\dagger$ \\
 Latencia total & 0.35 a 0.5~s \\
-Deriva del rumbo & 1.5°/s a la izquierda \\
+Deriva del rumbo & 1.5°/s a la izquierda$^\dagger$ \\
 Odometría & no disponible \\
 \bottomrule
-\end{tabular}
+\end{tabular}\par\vspace{0.1cm}
+{\scriptsize\color{gris}$^\dagger$ De la calibración del mismo H1-2 (repositorio \texttt{h1\_2\_utec}).\par}
 \end{column}
 \end{columns}
 \end{frame}
@@ -186,7 +187,7 @@ Odometría & no disponible \\
 \begin{itemize}
   \item \textbf{Percepción:} desplazamiento lateral (m), ángulo (rad), curvatura y confianza de 0 a 1.
   \item \textbf{Estimación:} guarda la línea en un mapa fijo al suelo usando el yaw de la IMU.
-  \item \textbf{Control:} persecución pura a 0.8~m; ganancias y límites en \cod{config/seguidor.yaml}.
+  \item \textbf{Control:} persecución pura a 0.8~m; ganancias y límites en \cod{seguidor/config.yaml}.
   \item \textbf{Supervisor:} máquina de estados; es el único bloque que llama a \cod{Move} y \cod{StopMove}.
   \item Todo corre en el PC2 del robot a 30~Hz. La misma percepción funciona en vivo, sobre vídeos grabados y en el simulador.
 \end{itemize}
@@ -212,7 +213,7 @@ Odometría & no disponible \\
   \draw[arr] (seg) -- node[above=1pt,lbl]{ve la barra} (ap);
   \draw[arr] (ap) -- (fin);
   \draw[arr] ([xshift=-4mm]seg.north) -- node[left=2pt,lbl]{esquina} ([xshift=-4mm]esq.south);
-  \draw[arr] ([xshift=4mm]esq.south) -- node[right=2pt,lbl]{giró 90°} ([xshift=4mm]seg.north);
+  \draw[arr] ([xshift=4mm]esq.south) -- node[right=3pt,lbl]{giró 90°} ([xshift=4mm]seg.north);
   \draw[arr] ([xshift=-4mm]seg.south) -- node[left=2pt,lbl]{0.3~s sin línea} ([xshift=-4mm]per.north);
   \draw[arr] ([xshift=4mm]per.north) -- node[right=2pt,lbl]{la vuelve a ver} ([xshift=4mm]seg.south);
   \draw[arr,mal] (per) -- node[above=1pt,lbl]{2~s sin camino} (em);
@@ -251,7 +252,6 @@ Odometría & no disponible \\
   \item Pasadas solo con cámara (simulacro): el operador lleva el robot con el mando y las órdenes se registran sin enviarse (hito 3).
   \item Tiradas reales a media velocidad, con la palabra de confirmación y el mando listo.
   \item Cada tirada fallida se revisó con su registro y su vídeo antes de repetir.
-  \item Los cambios se probaban primero en el simulador.
 \end{enumerate}
 \end{column}
 \begin{column}{0.4\textwidth}
@@ -281,7 +281,7 @@ Velocidad típica & 0.2~m/s \\
 \small
 \begin{itemize}
   \setlength{\itemsep}{3pt}
-  \item Cámara infrarroja con el emisor apagado: no depende de la luz del laboratorio.
+  \item Cámara infrarroja con el emisor apagado: depende menos de la luz ambiente que la de color.
   \item 20 franjas entre 0.15 y 2.80~m; cada punto se proyecta al suelo en metros.
   \item Solo se acepta la cinta conectada a los pies, para no tomar zócalos, otras cintas o personas.
   \item La barra se reconoce como una T al final de la línea.
@@ -289,6 +289,55 @@ Velocidad típica & 0.2~m/s \\
 \end{itemize}
 \end{column}
 \end{columns}
+\end{frame}
+
+% =====================================================================
+\newcommand{\preg}[3]{#1 & #2 & \textcolor{gris}{#3} \\}
+\begin{frame}{Respuestas del enunciado: 6.1 y 6.2}
+\scriptsize
+\renewcommand{\arraystretch}{1.3}
+\rowcolors{2}{fila}{white}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}p{6.9cm} >{\raggedright\arraybackslash}p{3.8cm}}
+\toprule
+\textbf{Pregunta} & \textbf{Respuesta} & \textbf{Cómo se obtuvo}\\
+\midrule
+\preg{6.1.1 Campo de visión}{43.4° en color y 64.7° en IR (vertical): el IR ve más suelo.}{$2\arctan(240/f_y)$ con los intrínsecos}
+\preg{6.1.2 Altura e inclinación}{1.66~m y 54.1°.$^\dagger$}{Cinta métrica y marcas en el suelo}
+\preg{6.1.3 Suelo visible}{De 0.10 a 4.07~m. Usamos de 0.15 a 2.80~m.$^\dagger$}{Proyección de los bordes}
+\preg{6.1.4 Inclinación al caminar}{Roll 3--3.5° y pitch 2.4--3° a 1.4~Hz.$^\dagger$}{IMU a 100~Hz caminando}
+\preg{6.1.5 Píxel a suelo}{Proyección inversa sobre el plano del suelo.}{\cod{seguidor/geometria.py}}
+\preg{6.2.1 Color, IR o profundidad}{IR con el emisor apagado.$^\dagger$}{Mismo recorrido con y sin emisor}
+\preg{6.2.2 Umbral en sombra}{Adaptativo: con 35~\% de luz da confianza 0.85; el fijo, 0.34.$^\dagger$}{Sombra sintética en imágenes reales}
+\preg{6.2.3 Región procesada}{20 franjas entre 0.15 y 2.80~m.}{Ajuste en las tiradas}
+\preg{6.2.4 Línea, barra y falsos}{Solo la cinta unida a los pies; la barra es una T al final.}{Vídeos reales del laboratorio}
+\preg{6.2.5 Confianza y tiempo}{Franjas cubiertas $\times$ calidad del ajuste; 4--9~ms por imagen.}{Registros de las tiradas}
+\bottomrule
+\end{tabular}\par\vspace{0.1cm}
+{\scriptsize\color{gris}$^\dagger$ De la calibración del mismo H1-2 (repositorio \texttt{h1\_2\_utec}); el resto, de nuestros registros.\par}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Respuestas del enunciado: 6.3 y 6.4}
+\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\rowcolors{2}{fila}{white}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}p{6.9cm} >{\raggedright\arraybackslash}p{3.8cm}}
+\toprule
+\textbf{Pregunta} & \textbf{Respuesta} & \textbf{Cómo se obtuvo}\\
+\midrule
+\preg{6.3.1 Escalón de $v_{yaw}$}{Retardo 0.31~s, 63~\% a los 0.48~s.$^\dagger$ Al cortar sigue girando $\sim$0.5~s.}{IMU; primera tirada del nivel 1}
+\preg{6.3.2 Latencia total}{0.35--0.5~s: cámara 33~ms, percepción 8~ms, RPC 1~ms, marcha 0.3--0.45~s.}{Suma de las partes medidas}
+\preg{6.3.3 Ley de control}{Persecución pura a 0.8~m sobre el mapa. Con 0.45~s de retardo hay que mirar adelante.}{Simulación y tiradas reales}
+\preg{6.3.4 $v_y$, $v_{yaw}$ o ambos}{Ambos. Sin $v_y$ la S empeoró de 27.7 a 38.7~cm. En el giro de la esquina $v_y = 0$.}{Simulación y tirada real}
+\preg{6.3.5 $v_x$}{Baja con el error de rumbo, sin línea y cerca de la barra.}{Simulación}
+\preg{6.3.6 Frecuencia de Move}{30~Hz, una orden por fotograma.}{Diseño}
+\preg{6.4.1 Balanceo}{No se corrige paso a paso (empeora de 1.0 a 3.2~cm);$^\dagger$ filtro de 0.15~s.}{Datos grabados caminando}
+\preg{6.4.2 Hueco de 40~cm}{Mapa fijo al suelo con el yaw de la IMU.}{Tiradas del nivel 3}
+\preg{6.4.3 Tiempo sin línea}{PÉRDIDA a los 0.3~s; parada a los 2~s sin camino conocido.}{Depende del mapa por delante}
+\preg{6.4.4 Parar sin odometría}{La barra queda en el mapa y se descuenta el avance (1.14 $\times v_x$).}{Velocidad real medida}
+\preg{6.4.5 Esquina}{Brazo perpendicular a un lado del final de la línea, visto 3 veces en 1~s; gira a 0.45~m.}{Tiradas del nivel 4}
+\bottomrule
+\end{tabular}
 \end{frame}
 
 % =====================================================================
@@ -318,12 +367,12 @@ Velocidad típica & 0.2~m/s \\
 % =====================================================================
 \begin{frame}{Niveles 1, 2 y 3}
 \begin{columns}[T,onlytextwidth]
-\begin{column}{0.62\textwidth}
-\includegraphics[height=2.05cm]{err_n1.png}\par\vspace{0.05cm}
-\includegraphics[height=2.05cm]{err_n2.png}\par\vspace{0.05cm}
-\includegraphics[height=2.05cm]{err_n3.png}
+\begin{column}{0.66\textwidth}
+\includegraphics[height=2.2cm]{err_n1.png}\par\vspace{0.05cm}
+\includegraphics[height=2.2cm]{err_n2.png}\par\vspace{0.05cm}
+\includegraphics[height=2.2cm]{err_n3.png}
 \end{column}
-\begin{column}{0.35\textwidth}
+\begin{column}{0.31\textwidth}
 \small
 Error lateral de cada tirada final. La franja gris marca el límite de $\pm$30~cm.
 \begin{itemize}\footnotesize
