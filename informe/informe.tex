@@ -500,7 +500,7 @@ menos de 1.5~m, porque otra cinta a 2.6~m se tomó como barra.
 \textbf{Lo aprendido.} La detección de la esquina y el giro de 90° funcionan en todas las tiradas: el robot ve la
 esquina desde 2.4~m y gira a 0.20~rad/s hasta el rumbo correcto. El problema es la \textbf{posición} después del
 giro: el robot gira unos centímetros pasado el vértice y en dos de las cuatro tiradas el segundo tramo queda 30--46~cm a un lado. El paso
-lateral no alcanza a corregirlo antes de la barra. Es lo que queda pendiente.
+lateral no alcanza a corregirlo antes de la barra. Ajustar esa posición es la principal mejora propuesta.
 
 % ---------------------------------------------------------------
 \clearpage
@@ -591,7 +591,7 @@ Las medidas marcadas con $^\dagger$ son de la calibración del mismo H1-2 del 5 
 3 & Otra cinta a 2.6~m tomada como barra & Aceptar la barra solo a menos de 1.5~m \\
 4 & Tras el giro, mapa al revés y EMERGENCIA & Rehacer el mapa con la primera vista buena después del giro \\
 4 & Barra perdida al llegar torcido & Detectar la barra como una T en el suelo \\
-4 & Segundo tramo a 30--46~cm en 2 de 4 tiradas & \textbf{Pendiente} \\
+4 & Segundo tramo a 30--46~cm en 2 de 4 tiradas & \textbf{Mejora propuesta:} ajustar la posición después del giro \\
 \bottomrule
 \end{tabularx}}
 
@@ -610,8 +610,8 @@ disparó él mismo y detuvo el robot sin que hiciera falta el mando.
         muebles, otras cintas, reflejos y personas.
   \item Probar primero en MuJoCo y luego en simulacro hizo que cada tirada real llegara con los fallos gruesos
         resueltos, y los registros permitieron entender cada fallo antes de repetir.
-  \item \textbf{Pendiente}: corregir la posición tras la esquina del nivel 4, repetir a velocidad completa
-        (0.4~m/s) y probar la zona de sombra.
+  \item \textbf{Mejoras propuestas}: ajustar la posición tras la esquina del nivel 4, subir a velocidad completa
+        (0.4~m/s), validar la percepción en la zona de sombra y medir la parada con cinta métrica.
 \end{itemize}
 
 % =====================================================================

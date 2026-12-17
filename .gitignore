@@ -13,3 +13,11 @@ informe/*.fls
 informe/*.log
 informe/*.out
 informe/*.toc
+presentacion/*.aux
+presentacion/*.fdb_latexmk
+presentacion/*.fls
+presentacion/*.log
+presentacion/*.nav
+presentacion/*.out
+presentacion/*.snm
+presentacion/*.toc

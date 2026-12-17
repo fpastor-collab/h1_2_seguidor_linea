@@ -1,0 +1,425 @@
+\PassOptionsToPackage{table}{xcolor}
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-nodecimaldot]{babel}
+\usepackage{tgheros}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{newunicodechar}
+\newunicodechar{°}{\ensuremath{^\circ}}
+\graphicspath{{img/}{../informe/img/}{../informe/img/fotos/}}
+
+\definecolor{acento}{HTML}{1B64BE}
+\definecolor{tinta}{HTML}{1A1A1A}
+\definecolor{gris}{HTML}{666666}
+\definecolor{fila}{HTML}{F3F3F3}
+\definecolor{bien}{HTML}{1E7B34}
+\definecolor{mal}{HTML}{B3261E}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=tinta}
+\setbeamercolor{structure}{fg=acento}
+\setbeamercolor{itemize item}{fg=gris}
+\setbeamercolor{itemize subitem}{fg=gris}
+\setbeamercolor{enumerate item}{fg=tinta}
+\setbeamertemplate{itemize items}{\raisebox{0.15ex}{\scriptsize$\bullet$}}
+\setbeamertemplate{enumerate items}[default]
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+
+\setbeamertemplate{frametitle}{%
+  \vspace{0.35cm}%
+  \begin{minipage}[c]{0.8\textwidth}\raggedright\hyphenpenalty=10000
+    \color{tinta}\usebeamerfont{frametitle}\insertframetitle\end{minipage}%
+  \hfill\begin{minipage}[c]{1.3cm}\raggedleft\includegraphics[width=1.2cm]{logo_utec.png}\end{minipage}\par
+  \vspace{0.12cm}{\color{gris!40}\rule{\textwidth}{0.4pt}}}
+\setbeamertemplate{footline}{%
+  \hbox to \paperwidth{\hspace{0.5cm}\color{gris}\tiny Seguidor de línea con el Unitree H1-2 · Franco Pastor - Gianmarco Humpiri\hfill\insertframenumber\hspace{0.5cm}}\vspace{0.15cm}}
+
+\newcommand{\si}{\textcolor{bien}{Sí}}
+\newcommand{\no}{\textcolor{mal}{No}}
+\newcommand{\cod}[1]{\texttt{\small #1}}
+\newcommand{\pie}[1]{{\scriptsize\color{gris}#1\par}}
+\newcommand{\foto}[1]{\includegraphics[height=3.2cm,width=\linewidth,keepaspectratio=false]{#1}}
+
+\begin{document}
+\raggedright
+
+% =====================================================================
+{\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=north east,inner sep=0] at (current page.north east)
+    {\includegraphics[height=\paperheight,width=0.36\paperwidth,keepaspectratio=false]{n3_d.jpg}};
+\end{tikzpicture}
+\begin{minipage}[t]{0.56\textwidth}\raggedright
+\includegraphics[width=2cm]{logo_utec.png}\par\vspace{0.7cm}
+{\small\color{gris} Capacitación Unitree H1-2 -- Robotics 4.0\\Reto técnico R40-RT-H1\_2-0001\par}
+\vspace{0.4cm}
+{\hyphenpenalty=10000\Large\bfseries Seguidor de línea con el humanoide Unitree H1-2\par}
+\vspace{0.3cm}
+{\small Seguimiento de una cinta en el suelo con la cámara RealSense D435i de la cabeza\par}
+\vspace{0.8cm}
+{\small
+\textbf{Gianmarco Humpiri} -- operador de seguridad\\[2pt]
+\textbf{Franco Pastor Alatrista} -- responsable de desarrollo\par}
+\vspace{0.6cm}
+{\footnotesize\color{gris} Departamento de Ingeniería Mecatrónica, UTEC\\Diciembre de 2026\par}
+\end{minipage}
+\end{frame}}
+
+% =====================================================================
+\begin{frame}{Equipo y responsabilidades}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.47\textwidth}
+\textbf{Gianmarco Humpiri}\\
+{\small\color{gris} Operador de seguridad\par}
+\vspace{0.15cm}
+\small
+\begin{itemize}
+  \item Mando en la mano en todas las tiradas, con L2 + B listo para la parada de emergencia.
+  \item Revisión antes de cada tirada: FSM 201, motores sin fallo, batería y posición de salida.
+  \item Franja de 1.5~m libre alrededor de la pista.
+  \item Llevó el robot con el mando en la grabación de datos, en los simulacros y midió en la pista.
+\end{itemize}
+\end{column}
+\begin{column}{0.47\textwidth}
+\textbf{Franco Pastor Alatrista}\\
+{\small\color{gris} Responsable de desarrollo\par}
+\vspace{0.15cm}
+\small
+\begin{itemize}
+  \item Código de los cinco bloques: percepción, estimación, control, supervisor y registro.
+  \item Simulador en MuJoCo y calibración de la cámara IR.
+  \item Despliegue en el PC2 por SSH y ejecución de las tiradas.
+  \item Análisis de los registros entre tiradas.
+\end{itemize}
+\end{column}
+\end{columns}
+\vfill
+\small El informe, las métricas y los vídeos los preparamos entre los dos. El enunciado solo fija el rol de
+operador de seguridad (sección 10), que tiene el mando sin ninguna otra tarea.
+\vspace{0.2cm}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Descripción del reto}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\small
+El H1-2 debe caminar siguiendo una cinta de 5~cm y detenerse solo en la barra de fin.
+\begin{itemize}
+  \item Única realimentación de posición: la cámara D435i de la cabeza.
+  \item La marcha es la de Unitree; el equipo programa el lazo que calcula
+        \cod{LocoClient.Move(vx, vy, vyaw)}.
+  \item Límites: 0.4~m/s en $v_x$, 0.2~m/s en $v_y$ y 0.5~rad/s en $v_{yaw}$.
+  \item Éxito: llegar a la barra sin usar el mando y sin que el pie se aleje más de 30~cm de la línea.
+\end{itemize}
+\end{column}
+\begin{column}{0.46\textwidth}
+\small
+\textbf{Datos del robot que condicionan el diseño}\par\vspace{0.15cm}
+\footnotesize
+\rowcolors{2}{fila}{white}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{3.1cm}}
+\toprule
+Altura de la cámara & 1.66~m \\
+Inclinación & 54° \\
+Suelo visible & 0.10 a 4.07~m \\
+Balanceo al caminar & 1.4~Hz \\
+Latencia total & 0.35 a 0.5~s \\
+Deriva del rumbo & 1.5°/s a la izquierda \\
+Odometría & no disponible \\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Pistas montadas}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.23\textwidth}\foto{n1_b.jpg}\par\vspace{0.1cm}
+\footnotesize\textbf{Nivel 1.} Recta de 3~m con la salida desalineada hasta 15°.\end{column}
+\begin{column}{0.23\textwidth}\foto{n2_b.jpg}\par\vspace{0.1cm}
+\footnotesize\textbf{Nivel 2.} Curva de 90° a la derecha, radio 1~m, rectas de 1.5~m.\end{column}
+\begin{column}{0.23\textwidth}\foto{n3_c.jpg}\par\vspace{0.1cm}
+\footnotesize\textbf{Nivel 3.} S con radios de 1.2~m y un hueco de 40~cm entre las dos curvas.\end{column}
+\begin{column}{0.23\textwidth}\foto{n4_b.jpg}\par\vspace{0.1cm}
+\footnotesize\textbf{Nivel 4.} Esquina de 90° a la derecha y 2~m de recta hasta la barra.\end{column}
+\end{columns}
+\vfill
+\footnotesize\color{gris} Por el espacio del laboratorio, las curvas son más cerradas que en el enunciado
+(radio 2~m en el nivel 2). No se montó la zona de sombra del nivel 3.
+\vspace{0.2cm}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Arquitectura del sistema}
+\centering
+\begin{tikzpicture}[
+  blk/.style={draw=tinta,line width=0.5pt,minimum width=2.05cm,minimum height=1.0cm,align=center,font=\footnotesize},
+  ext/.style={draw=gris,dashed,minimum width=2.05cm,minimum height=1.0cm,align=center,font=\footnotesize,text=gris},
+  arr/.style={-{Stealth[length=1.8mm]},color=tinta}]
+  \node[ext] (cam) at (0,0) {Cámara IR\\D435i, 30 fps};
+  \node[blk] (per) at (2.45,0) {Percepción};
+  \node[blk] (est) at (4.9,0) {Estimación};
+  \node[blk] (ctl) at (7.35,0) {Control};
+  \node[blk] (sup) at (9.8,0) {Supervisor};
+  \node[ext] (mar) at (12.25,0) {Marcha\\de Unitree};
+  \node[ext,minimum height=0.7cm] (imu) at (4.9,-1.5) {IMU};
+  \node[blk,minimum width=9.4cm,minimum height=0.6cm] (reg) at (6.12,-2.5) {Registro (CSV, resumen JSON y vídeo de cada tirada)};
+  \draw[arr] (cam) -- (per);
+  \draw[arr] (per) -- (est);
+  \draw[arr] (est) -- (ctl);
+  \draw[arr] (ctl) -- (sup);
+  \draw[arr] (sup) -- (mar);
+  \draw[arr] (imu) -- (est);
+  \draw[arr] (imu.east) -| (sup.south);
+\end{tikzpicture}
+\vspace{0.35cm}
+\raggedright\small
+\begin{itemize}
+  \item \textbf{Percepción:} desplazamiento lateral (m), ángulo (rad), curvatura y confianza de 0 a 1.
+  \item \textbf{Estimación:} guarda la línea en un mapa fijo al suelo usando el yaw de la IMU.
+  \item \textbf{Control:} persecución pura a 0.8~m; ganancias y límites en \cod{config/seguidor.yaml}.
+  \item \textbf{Supervisor:} máquina de estados; es el único bloque que llama a \cod{Move} y \cod{StopMove}.
+  \item Todo corre en el PC2 del robot a 30~Hz. La misma percepción funciona en vivo, sobre vídeos grabados y en el simulador.
+\end{itemize}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Supervisor y condiciones de parada}
+\centering
+\begin{tikzpicture}[
+  st/.style={draw=tinta,line width=0.5pt,minimum width=2.0cm,minimum height=0.6cm,font=\scriptsize},
+  arr/.style={-{Stealth[length=1.6mm]},color=tinta},
+  lbl/.style={font=\tiny,text=gris,inner sep=1pt}]
+  \node[st] (esp) at (0,0) {ESPERA};
+  \node[st] (gi) at (2.85,0) {GIRO INICIAL};
+  \node[st] (seg) at (5.7,0) {SEGUIMIENTO};
+  \node[st] (ap) at (9.2,0) {APROXIMACIÓN};
+  \node[st,minimum width=1.3cm] (fin) at (11.75,0) {FIN};
+  \node[st] (esq) at (5.7,1.4) {GIRO ESQUINA};
+  \node[st] (per) at (5.7,-1.4) {PÉRDIDA};
+  \node[st,draw=mal,text=mal] (em) at (1.9,-1.4) {EMERGENCIA};
+  \draw[arr] (esp) -- node[above=1pt,lbl]{ANDAR} (gi);
+  \draw[arr] (gi) -- (seg);
+  \draw[arr] (seg) -- node[above=1pt,lbl]{ve la barra} (ap);
+  \draw[arr] (ap) -- (fin);
+  \draw[arr] ([xshift=-4mm]seg.north) -- node[left=2pt,lbl]{esquina} ([xshift=-4mm]esq.south);
+  \draw[arr] ([xshift=4mm]esq.south) -- node[right=2pt,lbl]{giró 90°} ([xshift=4mm]seg.north);
+  \draw[arr] ([xshift=-4mm]seg.south) -- node[left=2pt,lbl]{0.3~s sin línea} ([xshift=-4mm]per.north);
+  \draw[arr] ([xshift=4mm]per.north) -- node[right=2pt,lbl]{la vuelve a ver} ([xshift=4mm]seg.south);
+  \draw[arr,mal] (per) -- node[above=1pt,lbl]{2~s sin camino} (em);
+\end{tikzpicture}
+\vspace{0.3cm}
+\raggedright
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\small El robot pasa a EMERGENCIA (\cod{StopMove}) si:
+\begin{itemize}\footnotesize
+  \item se pierde la línea y no queda camino conocido;
+  \item el roll o el pitch pasan de 20°;
+  \item el último fotograma tiene más de 0.3~s;
+  \item un motor reporta fallo, hay una excepción o Ctrl+C.
+\end{itemize}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{itemize}\footnotesize
+  \item Antes de andar hay que escribir \cod{ANDAR}.
+  \item Cada \cod{Move} dura 1~s: si el programa se detiene, el robot también.
+  \item En las pruebas el vigilante paró el robot 3 veces (una en el nivel 3 y dos en el nivel 4).
+  \item No hubo intervenciones con el mando en las tiradas válidas.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Metodología}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.55\textwidth}
+\small
+\begin{enumerate}
+  \setlength{\itemsep}{4pt}
+  \item Simulador en MuJoCo con la marcha del H1-2, la cámara IR y las cuatro pistas.
+  \item Pasadas solo con cámara (simulacro): el operador lleva el robot con el mando y las órdenes se registran sin enviarse (hito 3).
+  \item Tiradas reales a media velocidad, con la palabra de confirmación y el mando listo.
+  \item Cada tirada fallida se revisó con su registro y su vídeo antes de repetir.
+  \item Los cambios se probaban primero en el simulador.
+\end{enumerate}
+\end{column}
+\begin{column}{0.4\textwidth}
+\footnotesize
+\rowcolors{2}{fila}{white}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.2cm} r}
+\toprule
+Tiradas autónomas & 32 \\
+Pasadas en simulacro & 10 \\
+Escala de velocidad & 0.5 \\
+Velocidad típica & 0.2~m/s \\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Percepción}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.55\textwidth}
+\includegraphics[width=0.49\linewidth]{n3_t14.jpg}\hfill
+\includegraphics[width=0.49\linewidth]{n4_t4.jpg}\par\vspace{0.05cm}
+\pie{Imagen IR del robot con la línea detectada (puntos verdes): curva del nivel 3 y esquina del nivel 4.}
+\end{column}
+\begin{column}{0.42\textwidth}
+\small
+\begin{itemize}
+  \setlength{\itemsep}{3pt}
+  \item Cámara infrarroja con el emisor apagado: no depende de la luz del laboratorio.
+  \item 20 franjas entre 0.15 y 2.80~m; cada punto se proyecta al suelo en metros.
+  \item Solo se acepta la cinta conectada a los pies, para no tomar zócalos, otras cintas o personas.
+  \item La barra se reconoce como una T al final de la línea.
+  \item Tiempo de cálculo: 4 a 9~ms por fotograma en el PC2.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Resultados generales}
+\centering\small
+\rowcolors{2}{fila}{white}
+\begin{tabular}{c >{\raggedright\arraybackslash}p{3.3cm} c c c c}
+\toprule
+\textbf{Nivel} & \textbf{Error lateral típico} & \textbf{Tiempo} & \textbf{Confianza} & \textbf{Tiradas finales} & \textbf{Cumplen} \\
+\midrule
+1 & 4--5 cm & 14--15 s & 78--81 \% & 5 & 5 \\
+2 & 5--6 cm & 22--23 s & 84--87 \% & 4 & 4 \\
+3 & 4--6 cm & 49 s & 92--94 \% & 3 & 3 \\
+4 & tramo 2: 20--36 cm & 23--25 s & 69--73 \% & 4 & 2 \\
+\bottomrule
+\end{tabular}
+\vspace{0.5cm}
+\raggedright
+\begin{itemize}\small
+  \item Ninguna tirada válida necesitó el mando.
+  \item La parada quedó a menos de 10~cm de la barra en todos los niveles (estimado con el vídeo, no con cinta métrica).
+  \item Roll y pitch máximos por debajo de 3° (el límite es 20°).
+  \item Todas las tiradas se hicieron a media velocidad.
+\end{itemize}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Niveles 1, 2 y 3}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.62\textwidth}
+\includegraphics[height=2.05cm]{err_n1.png}\par\vspace{0.05cm}
+\includegraphics[height=2.05cm]{err_n2.png}\par\vspace{0.05cm}
+\includegraphics[height=2.05cm]{err_n3.png}
+\end{column}
+\begin{column}{0.35\textwidth}
+\small
+Error lateral de cada tirada final. La franja gris marca el límite de $\pm$30~cm.
+\begin{itemize}\footnotesize
+  \setlength{\itemsep}{3pt}
+  \item Nivel 1: los máximos (hasta 24~cm) son de la salida, con el robot colocado corrido.
+  \item Nivel 2: en la curva el error no pasó de 10~cm.
+  \item Nivel 3: el hueco de 40~cm se cruza siguiendo el mapa; fue el nivel con más pruebas (15 pasadas).
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Nivel 4: esquina de 90°}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.55\textwidth}
+\includegraphics[width=\linewidth]{err_n4.png}\par
+\pie{Error lateral en las cuatro tiradas finales. La zona gris central es el giro sobre el eje.}
+\vspace{0.2cm}
+\foreach \f in {n4_a,n4_b,n4_c,n4_d,n4_e}{\includegraphics[width=0.19\linewidth,height=1.9cm,keepaspectratio=false]{\f.jpg}\hfill}
+\end{column}
+\begin{column}{0.42\textwidth}
+\small De las cuatro tiradas finales, \textbf{dos cumplieron} el límite de 30~cm.
+\vspace{0.2cm}
+
+\footnotesize
+\rowcolors{2}{fila}{white}
+\begin{tabular}{l r r c}
+\toprule
+Tirada & Tramo 1 máx. & Tramo 2 máx. & Cumple \\
+\midrule
+004030 & 14.8 cm & 28.0 cm & \si \\
+004722 & 16.4 cm & 30.5 cm$^*$ & \si \\
+005521 & 14.1 cm & 46.2 cm & \no \\
+005622 & 13.6 cm & 39.6 cm & \no \\
+\bottomrule
+\end{tabular}\par
+{\tiny\color{gris}$^*$ 0.5~cm sobre el límite, dentro de la precisión de la medida.\par}
+\vspace{0.2cm}
+\begin{itemize}\footnotesize
+  \item La esquina se detecta desde 2.4~m y el giro de 90° salió bien en todas.
+  \item El problema es la posición después del giro: el segundo tramo queda desplazado.
+  \item Antes hubo cinco tiradas de ajuste; en dos el vigilante detuvo el robot.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Problemas encontrados}
+\footnotesize
+\renewcommand{\arraystretch}{1.35}
+\rowcolors{2}{fila}{white}
+\begin{tabular}{c >{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{7.4cm}}
+\toprule
+\textbf{Nivel} & \textbf{Problema} & \textbf{Causa y solución}\\
+\midrule
+1 & El giro inicial se pasó 17° & El robot sigue girando 0.5~s después de la orden; se corta el giro antes \\
+1 & No paró en la barra & Otras cintas detrás de la barra; se ignora lo que está más allá \\
+2 & Zócalos detectados como línea & Solo se sigue la cinta conectada a los pies \\
+3 & Curva 2 recorrida 20~cm por dentro & El mapa no tenía puntos bajo los pies; se rellena con el arco visto \\
+3 & En el hueco se unieron las dos curvas & Se corta el relleno en saltos de más de 25~cm \\
+3 & Otra cinta a 2.6~m tomada como barra & La barra solo se acepta a menos de 1.5~m \\
+4 & Mapa invertido después del giro & Se rehace el mapa con la primera imagen buena tras el giro \\
+4 & Segundo tramo a 30--46~cm (2 de 4) & Mejora propuesta: ajustar la posición después del giro \\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Conclusiones}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.56\textwidth}
+\small
+\begin{itemize}
+  \setlength{\itemsep}{5pt}
+  \item Con la cámara IR y la IMU, el H1-2 completó los niveles 1 a 3 con un error lateral típico de 4 a 6~cm, sin usar el mando.
+  \item En el nivel 4 el robot detecta la esquina y gira 90°; dos de las cuatro tiradas finales cumplieron el límite.
+  \item Guardar la línea en un mapa fijo al suelo permitió seguirla en la zona ciega, en el hueco y al llegar a la barra.
+  \item Probar en el simulador y en simulacro redujo los fallos en el robot real.
+\end{itemize}
+\end{column}
+\begin{column}{0.4\textwidth}
+\small\textbf{Mejoras propuestas}
+\begin{itemize}\small
+  \setlength{\itemsep}{3pt}
+  \item Ajustar la posición del robot después del giro en la esquina.
+  \item Subir la velocidad hasta 0.4~m/s.
+  \item Validar la percepción en una zona con sombra.
+  \item Medir la distancia de parada con cinta métrica.
+\end{itemize}
+\end{column}
+\end{columns}
+\vfill
+{\footnotesize\color{gris} Código, registros e informe: \cod{github.com/fpastor-collab/h1\_2\_seguidor\_linea}\par}
+\vspace{0.2cm}
+\end{frame}
+
+\end{document}

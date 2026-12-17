@@ -4,6 +4,8 @@
 El H1-2 sigue una cinta de 5 cm con solo la cámara IR de la cabeza y la IMU. Los cuatro niveles se superaron en el robot real, sin mando.
 
 - **Informe:** [`informe/informe.pdf`](informe/informe.pdf)
+- **Presentación:** [`presentacion/presentacion.pdf`](presentacion/presentacion.pdf)
+- **Código del seguidor (los 5 bloques):** [`seguidor/`](seguidor/) · adaptador al robot real: [`robot/`](robot/)
 - **Registros de las tiradas reales:** [`datos/robot/`](datos/robot/)
 
 ## Vídeos
