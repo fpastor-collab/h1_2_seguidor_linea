@@ -44,6 +44,18 @@
 \newcommand{\no}{\textcolor{mal}{No}}
 \newcommand{\cod}[1]{\texttt{\small #1}}
 \newcommand{\pie}[1]{{\scriptsize\color{gris}#1\par}}
+\newcommand{\video}[3]{% #1 nivel, #2 descripción, #3 recorte
+  \begin{column}{0.235\textwidth}
+  \href{run:videos/nivel#1_robot.mp4}{\begin{tikzpicture}
+    \node[inner sep=0] (f) {\includegraphics[width=\linewidth,height=3.3cm,keepaspectratio=false]{mini_n#1.jpg}};
+    \fill[black,opacity=0.45] (f.center) circle (0.42);
+    \fill[white] ($(f.center)+(-0.13,0.2)$) -- ($(f.center)+(0.22,0)$) -- ($(f.center)+(-0.13,-0.2)$) -- cycle;
+  \end{tikzpicture}}\par\vspace{0.1cm}
+  \footnotesize\textbf{Nivel #1.} #2\par\vspace{0.05cm}
+  \scriptsize\href{run:videos/nivel#1_robot.mp4}{\textcolor{acento}{robot}} ·
+  \href{run:videos/nivel#1_camara.mp4}{\textcolor{acento}{cámara del robot}} ·
+  \href{https://github.com/fpastor-collab/h1_2_seguidor_linea/blob/main/videos/nivel#1_robot.mp4}{\textcolor{acento}{GitHub}}
+  \end{column}}
 \newcommand{\foto}[1]{\includegraphics[height=3.2cm,width=\linewidth,keepaspectratio=false]{#1}}
 
 \begin{document}
@@ -362,6 +374,20 @@ Velocidad típica & 0.2~m/s \\
   \item Roll y pitch máximos por debajo de 3° (el límite es 20°).
   \item Todas las tiradas se hicieron a media velocidad.
 \end{itemize}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Vídeos de las tiradas}
+\begin{columns}[T,onlytextwidth]
+\video{1}{Recta de 3~m (15~s).}{}
+\video{2}{Curva de 90° (24~s).}{}
+\video{3}{S con hueco (49~s).}{}
+\video{4}{Esquina de 90° (23~s).}{}
+\end{columns}
+\vfill
+{\footnotesize\color{gris} Clic en la imagen para abrir el vídeo del robot; el enlace ``cámara del robot'' muestra lo que ve
+la cámara IR con la línea detectada. Todos están también en \cod{github.com/fpastor-collab/h1\_2\_seguidor\_linea/videos}.\par}
+\vspace{0.2cm}
 \end{frame}
 
 % =====================================================================
